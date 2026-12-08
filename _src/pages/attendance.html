@@ -174,7 +174,8 @@
             <h3 id="enroll-view-heading" style="margin:0;color:var(--fg);">Candidate Biometric Directory (65 Students)</h3>
             <p id="enroll-view-sub" style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Real-time biometric registration status per student</p>
           </div>
-          <div style="display:flex;gap:10px;align-items:center;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="btn-sync-flash" class="btn btn-ghost btn-sm" onclick="syncHardwareFlash()" style="padding:0.42rem 0.85rem;font-size:0.82rem;border:1px solid rgba(56,189,248,0.35);color:#38bdf8;" title="Remove stale or deleted fingerprints from R307 hardware flash">🧹 Sync Flash</button>
             <select class="select" id="enroll-filter" style="padding:0.4rem 0.8rem;font-size:0.85rem;" onchange="renderEnrollMasterTable()">
               <option value="all">All Candidates (65)</option>
               <option value="enrolled">🟢 Enrolled Only</option>
@@ -293,6 +294,9 @@
         </select>
       </div>
     </div>
+
+    <!-- Duplicate / Reassignment Notification Banner -->
+    <div id="dialog-dup-notice" style="display:none;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:0.8rem;color:#fcd34d;line-height:1.45;"></div>
 
     <!-- Interactive Optical Scanner Box (Touch & Auto-Detect Enabled) -->
     <div id="dialog-scanner-box" onclick="onSensorTouch()" style="padding:16px;background:var(--bg-2);border:1.5px dashed #38bdf8;border-radius:14px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;cursor:pointer;transition:all 0.2s;" title="Touch optical sensor glass to capture fingerprint">
@@ -669,6 +673,8 @@ let _enrollCurrentStudent = null;
 let _enrollCurrentSlot = null;
 let _enrollCurrentFinger = null;
 let _enrollLastSeenStatus = null;
+let _enrollDuplicateInfo = null;
+let _pendingClaimLogId = null;
 
 function clearEnrollTimers() {
   if (enrollAutoTimer) { clearTimeout(enrollAutoTimer); enrollAutoTimer = null; }
@@ -678,6 +684,7 @@ function clearEnrollTimers() {
   _enrollCurrentSlot = null;
   _enrollCurrentFinger = null;
   _enrollLastSeenStatus = null;
+  _enrollDuplicateInfo = null;
 }
 
 function onSensorTouch() {
@@ -748,6 +755,7 @@ async function simulateHardwareAutoFlow() {
 
 function closeEnrollDialog() {
   clearEnrollTimers();
+  _pendingClaimLogId = null;
   document.getElementById("enroll-fingerprint-dialog").style.display = "none";
   resetScannerState();
 }
@@ -802,6 +810,14 @@ let enrollStep = 0; // 0: Idle, 1: Pass 1 Ready, 2: Lift Finger, 3: Pass 2 Ready
 function resetScannerState() {
   clearEnrollTimers();
   enrollStep = 0;
+  const dupBox = document.getElementById("dialog-dup-notice");
+  if (dupBox) {
+    dupBox.style.display = "none";
+    dupBox.innerHTML = "";
+    dupBox.style.background = "rgba(245,158,11,0.12)";
+    dupBox.style.borderColor = "rgba(245,158,11,0.45)";
+    dupBox.style.color = "#fcd34d";
+  }
   const laser = document.getElementById("dialog-scan-laser");
   if (laser) laser.style.display = "none";
   const icon = document.getElementById("dialog-scan-icon");
@@ -836,6 +852,9 @@ function resetScannerState() {
 
 async function startDialogEnrollment() {
   clearEnrollTimers();
+  const dupBox = document.getElementById("dialog-dup-notice");
+  if (dupBox) { dupBox.style.display = "none"; dupBox.innerHTML = ""; }
+
   const prn = (document.getElementById("dialog-student-select")?.value || "").trim();
   const rawSlot = (document.getElementById("dialog-slot-id")?.value || "").trim();
   const fingerType = document.getElementById("dialog-finger-type")?.value || "Right Index Finger";
@@ -846,11 +865,14 @@ async function startDialogEnrollment() {
   const slot = parseInt(rawSlot, 10);
   if (isNaN(slot) || slot < 1 || slot > 127) { alert("Flash Slot ID must be 1–127."); return; }
 
-  // Slot collision check
+  // Refresh latest roster and check slot collision
+  fullRoster = window.PBCOE.getStudents();
   const collision = fullRoster.find(x => x.enrolled && (x.fingerprint_id == slot || x.id == slot) && x.prn !== s.prn);
   if (collision) {
-    const ok = confirm(`Slot #${slot} is used by ${collision.name} (PRN: ${collision.prn}).\n\nOverwrite with ${s.name}?`);
+    const ok = confirm(`Slot #${slot} is currently assigned to ${collision.name} (PRN: ${collision.prn}).\n\nErase their old assignment and overwrite Slot #${slot} with ${s.name}?`);
     if (!ok) return;
+    await window.PBCOE.removeStudentFingerprint(collision.prn);
+    fullRoster = window.PBCOE.getStudents();
   }
 
   // Save context for poll
@@ -906,10 +928,27 @@ async function startDialogEnrollment() {
   pollHardwareEnrollment(cmdId, s, slot, fingerType);
 }
 
+function _showDialogDuplicateNotice(oldSlot, oldName, newStudent, newSlot, finalized) {
+  const dupBox = document.getElementById("dialog-dup-notice");
+  if (!dupBox) return;
+  dupBox.style.display = "block";
+  if (finalized) {
+    dupBox.style.background = "rgba(34,197,94,0.14)";
+    dupBox.style.borderColor = "rgba(34,197,94,0.45)";
+    dupBox.style.color = "#86efac";
+    dupBox.textContent = `✅ Fingerprint Reassigned: Cleared old Slot #${oldSlot}${oldName ? " (" + oldName + ")" : ""} and locked cleanly to ${newStudent.name} in Slot #${newSlot}.`;
+  } else {
+    dupBox.style.background = "rgba(245,158,11,0.12)";
+    dupBox.style.borderColor = "rgba(245,158,11,0.45)";
+    dupBox.style.color = "#fcd34d";
+    dupBox.textContent = `⚠️ Same Fingerprint Already Registered in Slot #${oldSlot}${oldName ? " (" + oldName + ")" : ""}! Complete Pass 2 to reassign this finger cleanly to ${newStudent.name} (Slot #${newSlot}) and remove the old duplicate.`;
+  }
+}
+
 function pollHardwareEnrollment(cmdId, s, slot, fingerType) {
   if (hardwarePollTimer) clearInterval(hardwarePollTimer);
 
-  // 60s enrollment timeout
+  // 65s enrollment timeout
   const pollStart = Date.now();
 
   hardwarePollTimer = setInterval(async () => {
@@ -938,18 +977,34 @@ function pollHardwareEnrollment(cmdId, s, slot, fingerType) {
         // ESP32 acknowledged ENROLL — now actively scanning for finger
         _setEnrollUI_WaitingPass1(fingerType);
 
+      } else if (st.startsWith("DUPLICATE_REPLACED:") && enrollStep === 1) {
+        // Same physical finger was already enrolled in another slot — notify & continue to Lift Finger
+        const parts = st.split(":");
+        const oldSlot = parts[1] || "?";
+        const oldName = parts.slice(2).join(":") || "Previous Holder";
+        _enrollDuplicateInfo = { oldSlot, oldName };
+        _showDialogDuplicateNotice(oldSlot, oldName, s, slot, false);
+        if (window.PBCOE && window.PBCOE.showToast) {
+          window.PBCOE.showToast(oldName, `Duplicate finger detected in Slot #${oldSlot} — reassigning to ${s.name}`, s.image, "Present");
+        }
+        _setEnrollUI_LiftFinger();
+
       } else if (st === "LIFT_FINGER" && enrollStep === 1) {
         // Pass 1 captured by hardware
         _setEnrollUI_LiftFinger();
 
-      } else if (st === "PASS_2" && enrollStep === 2) {
-        // Finger lifted — ready for pass 2
+      } else if (st === "PASS_2" && (enrollStep === 1 || enrollStep === 2)) {
+        // Finger lifted (handle fast lift directly from step 1 too) — ready for pass 2
         _setEnrollUI_WaitingPass2(fingerType);
 
       } else if (st === "SUCCESS") {
         // Both passes captured & template stored in sensor flash
         clearInterval(hardwarePollTimer);
         await _finalizeEnrollment(s, slot);
+
+      } else if (st === "FAILED_MISMATCH") {
+        clearInterval(hardwarePollTimer);
+        _setEnrollError("❌ Fingerprints did not match between Pass 1 and Pass 2. Keep the exact same finger flat and still, then try again.");
 
       } else if (st === "FAILED") {
         clearInterval(hardwarePollTimer);
@@ -1011,6 +1066,10 @@ function _setEnrollUI_WaitingPass2(fingerType) {
 }
 
 async function _finalizeEnrollment(s, slot) {
+  const dupInfo = _enrollDuplicateInfo;
+  const claimLogId = _pendingClaimLogId;
+  _pendingClaimLogId = null;
+
   enrollStep = 4;
   clearEnrollTimers();
 
@@ -1038,19 +1097,55 @@ async function _finalizeEnrollment(s, slot) {
   if (desc) desc.innerText = `Biometric template fused and permanently locked in R307 sensor flash for ${shortName}.`;
   if (btn) { btn.disabled = false; btn.innerText = "✔ Enrollment Complete — Close"; btn.onclick = closeEnrollDialog; }
 
+  if (dupInfo) {
+    _showDialogDuplicateNotice(dupInfo.oldSlot, dupInfo.oldName, s, slot, true);
+  }
+
   if (window.PBCOE && window.PBCOE.playChime) { window.PBCOE.playChime(); setTimeout(() => window.PBCOE.playChime(), 350); }
 
-  // Persist enrollment to localStorage + Supabase
+  // Persist enrollment to localStorage + Supabase (clears any stale slot holder)
   await window.PBCOE.markStudentEnrolled(s.prn, slot);
+
+  // If this enrollment came from claiming an Unrecognized Scan, patch that log & mark lecture Present now
+  if (claimLogId) {
+    await window.PBCOE.recordLectureAttendance(s.prn);
+    try {
+      await fetch(`${window.PBCOE.getSupabaseUrl()}/rest/v1/attendance_logs?id=eq.${claimLogId}`, {
+        method: "PATCH",
+        headers: {
+          "apikey": window.PBCOE.getSupabaseKey(),
+          "Authorization": `Bearer ${window.PBCOE.getSupabaseKey()}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          prn: s.prn,
+          student_name: s.name,
+          status: "Present",
+          fingerprint_id: slot
+        })
+      });
+    } catch (e) {}
+    dismissUnrecognizedAlert();
+  }
+
+  // Re-sync roster from Supabase so any replaced duplicate slot holder reflects Pending immediately
+  try { await window.PBCOE.syncStudents(); } catch (e) {}
   fullRoster = window.PBCOE.getStudents();
   onDialogStudentChange();
+  if (dupInfo) _showDialogDuplicateNotice(dupInfo.oldSlot, dupInfo.oldName, s, slot, true);
   renderEnrollMasterTable();
   updateEnrollmentMetrics();
   renderRoster(fullRoster);
   populateTerminalStudentDropdown();
+  if (typeof refreshData === "function") refreshData();
 
-  if (window.PBCOE && window.PBCOE.showToast) window.PBCOE.showToast(s.name, `Fingerprint Enrolled in Slot #${slot}`, s.image, "Present");
-  enrollAutoTimer = setTimeout(closeEnrollDialog, 3000);
+  if (window.PBCOE && window.PBCOE.showToast) {
+    const toastMsg = dupInfo
+      ? `Reassigned from Slot #${dupInfo.oldSlot} → Slot #${slot}`
+      : (claimLogId ? `Enrolled & Marked Present (Slot #${slot})` : `Fingerprint Enrolled in Slot #${slot}`);
+    window.PBCOE.showToast(s.name, toastMsg, s.image, "Present");
+  }
+  enrollAutoTimer = setTimeout(closeEnrollDialog, dupInfo ? 4200 : 3000);
 }
 
 function _setEnrollError(message) {
@@ -1443,64 +1538,64 @@ function onClaimStudentChange() {
   }
 }
 
+async function syncHardwareFlash() {
+  const btn = document.getElementById("btn-sync-flash");
+  if (btn) { btn.disabled = true; btn.innerText = "⏳ Syncing R307 Flash..."; }
+
+  try {
+    const res = await window.PBCOE.triggerCloudSyncFlash();
+    if (!res || !res.success || !res.commandId) {
+      alert((res && res.message) || "Unable to reach Supabase command queue.");
+      if (btn) { btn.disabled = false; btn.innerText = "🧹 Sync Flash"; }
+      return;
+    }
+
+    const start = Date.now();
+    const timer = setInterval(async () => {
+      if (Date.now() - start > 15000) {
+        clearInterval(timer);
+        if (btn) { btn.disabled = false; btn.innerText = "🧹 Sync Flash"; }
+        alert("Hardware sync timed out — ensure ESP32 is powered on & connected to WiFi.");
+        return;
+      }
+      const rec = await window.PBCOE.getBiometricCommandStatus(res.commandId);
+      if (rec && rec.status === "SYNCED") {
+        clearInterval(timer);
+        await window.PBCOE.syncStudents();
+        fullRoster = window.PBCOE.getStudents();
+        renderEnrollMasterTable();
+        updateEnrollmentMetrics();
+        renderRoster(fullRoster);
+        if (btn) { btn.disabled = false; btn.innerText = "✅ Flash Synced"; setTimeout(() => { btn.innerText = "🧹 Sync Flash"; }, 2500); }
+        if (window.PBCOE.showToast) window.PBCOE.showToast("R307 Flash Reconciled", "Deleted & orphan templates cleared from hardware", "", "Present");
+      }
+    }, 450);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.innerText = "🧹 Sync Flash"; }
+  }
+}
+
 async function executeClaimFingerprint() {
-  const prn = document.getElementById("claim-student-select")?.value;
-  const rawSlot = document.getElementById("claim-slot-id")?.value;
-  const btn = document.getElementById("claim-btn-save");
+  const prn = (document.getElementById("claim-student-select")?.value || "").trim();
+  const rawSlot = (document.getElementById("claim-slot-id")?.value || "").trim();
   const s = window.PBCOE.getStudentByPrn(prn);
-  if (!s) return;
+  if (!s) { alert("Please select a valid candidate first."); return; }
   const slot = parseInt(rawSlot, 10) || s.id;
-  const shortName = window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
-
-  if (btn) { btn.disabled = true; btn.innerText = "Binding & Recording Attendance..."; }
-
-  // 1. Mark candidate enrolled in cloud database & memory
-  await window.PBCOE.markStudentEnrolled(prn, slot);
-
-  // 2. Record attendance for current active lecture slot
-  await window.PBCOE.recordLectureAttendance(prn);
-
-  // 3. Patch the Supabase attendance_logs record if logId is available
-  if (currentClaimLogId) {
-    try {
-      await fetch(`https://vobyuijfocigsbahkvab.supabase.co/rest/v1/attendance_logs?id=eq.${currentClaimLogId}`, {
-        method: "PATCH",
-        headers: {
-          "apikey": "sb_publishable_wIYMMvFnNFMXyFavLagzIA_4rBYuOMN",
-          "Authorization": "Bearer sb_publishable_wIYMMvFnNFMXyFavLagzIA_4rBYuOMN",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          prn: s.prn,
-          student_name: s.name,
-          status: "Present",
-          fingerprint_id: slot
-        })
-      });
-    } catch(e) {}
+  if (isNaN(slot) || slot < 1 || slot > 127) {
+    alert("Validation Error: Flash Slot ID must be between 1 and 127.");
+    return;
   }
 
-  // 4. Send ENROLL command to ESP32 node queue so sensor hardware locks it in R307 flash
-  await window.PBCOE.triggerCloudEnrollment(slot, s.name, s.prn);
-
-  // 5. Success notifications & UI updates
-  if (window.PBCOE.playChime) {
-    window.PBCOE.playChime();
-    setTimeout(() => window.PBCOE.playChime(), 350);
-  }
-  window.PBCOE.showToast(shortName, `Fingerprint Bound & Marked Present (Slot #${slot})`, s.image, "Present");
-
+  // Carry the unrecognized attendance log ID into the hardware enrollment workflow
+  const claimId = currentClaimLogId;
   closeClaimFingerprintDialog();
-  dismissUnrecognizedAlert();
+  _pendingClaimLogId = claimId;
 
-  fullRoster = window.PBCOE.getStudents();
-  renderEnrollMasterTable();
-  updateEnrollmentMetrics();
-  renderRoster(fullRoster);
-  populateTerminalStudentDropdown();
-  refreshData();
-
-  if (btn) { btn.disabled = false; btn.innerText = "✅ Save, Bind & Mark Present Now ⚡"; }
+  // Open the full 2-pass Optical Enrollment Dialog for this student & slot, then auto-start scanning
+  openEnrollDialog(prn);
+  const slotInput = document.getElementById("dialog-slot-id");
+  if (slotInput) slotInput.value = slot;
+  await startDialogEnrollment();
 }
 
 document.addEventListener("DOMContentLoaded", initBiometricStation);

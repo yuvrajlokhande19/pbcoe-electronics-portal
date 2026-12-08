@@ -437,15 +437,36 @@ window.PBCOE = (function () {
     if (isNaN(numericSlot) || numericSlot < 1 || numericSlot > 127) {
       return { success: false, message: "Invalid flash slot ID (must be 1–127)." };
     }
+
+    // Clear any other student in memory who previously held this flash slot
+    students.forEach(x => {
+      if (x.prn !== prn && x.enrolled && x.fingerprint_id === numericSlot) {
+        x.enrolled = false;
+        x.fingerprint_id = null;
+      }
+    });
+
     s.enrolled = true;
     s.fingerprint_id = numericSlot;
 
     const saved = safeStorageGet("pbcoe_enrolled_map", {});
+    Object.keys(saved).forEach(k => {
+      if (k !== prn && saved[k] && saved[k].slot === numericSlot) {
+        saved[k] = { enrolled: false, slot: null, timestamp: Date.now() };
+      }
+    });
     saved[prn] = { enrolled: true, slot: numericSlot, timestamp: Date.now() };
     safeStorageSet("pbcoe_enrolled_map", saved);
 
     let cloudSynced = false;
     try {
+      // Unassign any previous Supabase owner of this flash slot first
+      await fetch(`${SUPABASE_URL}/rest/v1/students?fingerprint_id=eq.${numericSlot}&prn=neq.${encodeURIComponent(prn)}`, {
+        method: "PATCH",
+        headers: getSupabaseHeaders(),
+        body: JSON.stringify({ enrolled: false, fingerprint_id: null })
+      });
+
       const res = await fetch(`${SUPABASE_URL}/rest/v1/students?prn=eq.${encodeURIComponent(prn)}`, {
         method: "PATCH",
         headers: getSupabaseHeaders(),
@@ -695,6 +716,41 @@ window.PBCOE = (function () {
       }
     } catch (e) {}
     return null;
+  }
+
+  // Trigger Hardware R307 Flash Synchronization against Supabase active enrollments
+  async function triggerCloudSyncFlash() {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands?status=eq.PENDING`, {
+        method: "PATCH",
+        headers: getSupabaseHeaders(),
+        body: JSON.stringify({ status: "SUPERSEDED" })
+      });
+    } catch (e) {}
+
+    const payload = {
+      command: "SYNC_FLASH",
+      target_id: 0,
+      student_name: "SYSTEM_SYNC",
+      roll_no: "00000000",
+      status: "PENDING"
+    };
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands`, {
+        method: "POST",
+        headers: getSupabaseHeaders({ "Prefer": "return=representation" }),
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const records = await res.json();
+        const cmdId = Array.isArray(records) && records[0] ? records[0].id : null;
+        return { success: true, commandId: cmdId, message: "Hardware flash sync dispatched!" };
+      }
+      return { success: false, commandId: null, message: `Cloud queue rejected SYNC_FLASH (HTTP ${res.status}).` };
+    } catch (e) {
+      return { success: false, commandId: null, message: "Unable to reach Supabase cloud queue." };
+    }
   }
 
   function getTimetable() {
@@ -1097,6 +1153,7 @@ window.PBCOE = (function () {
     showToast: showToast,
     playChime: playNotificationChime,
     triggerCloudEnrollment: triggerCloudEnrollment,
+    triggerCloudSyncFlash: triggerCloudSyncFlash,
     getBiometricCommandStatus: getBiometricCommandStatus,
     markStudentEnrolled: markStudentEnrolled,
     removeStudentFingerprint: removeStudentFingerprint,

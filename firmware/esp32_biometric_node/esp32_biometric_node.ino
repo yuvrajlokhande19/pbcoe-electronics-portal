@@ -186,6 +186,13 @@ String enrollStepMsg = "Idle";
 int enrollProgress = 0; // 0: Idle, 1: Pass 1, 2: Lift, 3: Pass 2
 unsigned long enrollStartTime = 0;
 
+int duplicateSlotToReplace = 0;
+String duplicateOldName = "";
+String duplicateOldRoll = "";
+
+bool slotActiveInCloud[128] = {false};
+bool cloudSyncedOnce = false;
+
 int lastScannedSlot = -1;
 unsigned long lastScannedTime = 0;
 
@@ -275,6 +282,108 @@ void markStudentEnrolledInSupabase(String roll, int slotId) {
   }
 }
 
+void unmarkSlotInSupabase(int slotId) {
+  if (slotId <= 0 || WiFi.status() != WL_CONNECTED) return;
+
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient https;
+
+  String url = String(supabaseBaseUrl) + "/rest/v1/students?fingerprint_id=eq." + String(slotId);
+  if (https.begin(client, url)) {
+    https.addHeader("Content-Type", "application/json");
+    https.addHeader("apikey", supabaseApiKey);
+    https.addHeader("Authorization", String("Bearer ") + supabaseApiKey);
+    https.addHeader("Prefer", "return=minimal");
+
+    String payload = "{\"enrolled\":false,\"fingerprint_id\":null}";
+    int httpCode = https.PATCH(payload);
+    Serial.printf("[Supabase] Cleared previous enrollment on Slot #%d (HTTP %d)\n", slotId, httpCode);
+    https.end();
+  }
+}
+
+void unmarkOtherOwnersOfSlot(String activeRoll, int slotId) {
+  if (slotId <= 0 || WiFi.status() != WL_CONNECTED) return;
+
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient https;
+
+  String url = String(supabaseBaseUrl) + "/rest/v1/students?fingerprint_id=eq." + String(slotId) + "&prn=neq." + activeRoll;
+  if (https.begin(client, url)) {
+    https.addHeader("Content-Type", "application/json");
+    https.addHeader("apikey", supabaseApiKey);
+    https.addHeader("Authorization", String("Bearer ") + supabaseApiKey);
+    https.addHeader("Prefer", "return=minimal");
+
+    String payload = "{\"enrolled\":false,\"fingerprint_id\":null}";
+    https.PATCH(payload);
+    https.end();
+  }
+}
+
+// Reconcile physical R307 flash with Supabase students table so deleted/orphan templates never trigger ghost scans
+void syncFlashWithSupabase() {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient https;
+
+  String url = String(supabaseBaseUrl) + "/rest/v1/students?enrolled=eq.true&select=id,fingerprint_id,prn,name";
+  if (https.begin(client, url)) {
+    https.addHeader("apikey", supabaseApiKey);
+    https.addHeader("Authorization", String("Bearer ") + supabaseApiKey);
+
+    int httpCode = https.GET();
+    if (httpCode == 200) {
+      String json = https.getString();
+      JsonDocument doc;
+      DeserializationError err = deserializeJson(doc, json);
+      if (!err && doc.is<JsonArray>()) {
+        for (int i = 0; i < 128; i++) slotActiveInCloud[i] = false;
+
+        JsonArray arr = doc.as<JsonArray>();
+        for (JsonObject row : arr) {
+          int slot = row["fingerprint_id"].isNull() ? row["id"].as<int>() : row["fingerprint_id"].as<int>();
+          String name = row["name"].as<String>();
+          String prn = row["prn"].as<String>();
+          if (slot >= 1 && slot <= 127) {
+            slotActiveInCloud[slot] = true;
+            if (name.length() > 0 && prn.length() > 0) {
+              saveStudent(slot, name, prn);
+            }
+          }
+        }
+
+        // Prune any orphan template in R307 flash that is NOT enrolled=true in Supabase
+        int removedCount = 0;
+        for (int id = 1; id <= 127; id++) {
+          if (!slotActiveInCloud[id]) {
+            if (finger.loadModel(id) == FINGERPRINT_OK) {
+              if (finger.deleteModel(id) == FINGERPRINT_OK) {
+                removedCount++;
+                Serial.printf("[SYNC] Removed stale/orphan template in Slot #%d from R307 flash.\n", id);
+              }
+              String kn = "n_" + String(id);
+              String kr = "r_" + String(id);
+              prefs.remove(kn.c_str());
+              prefs.remove(kr.c_str());
+            }
+          }
+        }
+        cloudSyncedOnce = true;
+        finger.getTemplateCount();
+        Serial.printf("[SYNC] R307 flash reconciled with Supabase (%d orphan templates cleaned, %d active).\n", removedCount, finger.templateCount);
+      }
+    } else {
+      Serial.printf("[SYNC] Skipping flash sync: HTTP %d\n", httpCode);
+    }
+    https.end();
+  }
+}
+
 // Poll Supabase for pending enrollment commands
 void checkBiometricCommands() {
   static unsigned long lastCheck = 0;
@@ -316,6 +425,9 @@ void checkBiometricCommands() {
             enrollTargetID = targetId;
             enrollTargetName = studentName;
             enrollTargetRoll = rollNo;
+            duplicateSlotToReplace = 0;
+            duplicateOldName = "";
+            duplicateOldRoll = "";
             currentMode = MODE_ENROLLING;
             enrollProgress = 1;
             enrollStepMsg = "Step 1: Place finger flat on optical sensor";
@@ -337,6 +449,7 @@ void checkBiometricCommands() {
             Serial.println("---------------------------------------------------");
             if (targetId >= 1 && targetId <= 127) {
               uint8_t delResult = finger.deleteModel(targetId);
+              slotActiveInCloud[targetId] = false;
               String kn = "n_" + String(targetId);
               String kr = "r_" + String(targetId);
               prefs.remove(kn.c_str());
@@ -353,6 +466,13 @@ void checkBiometricCommands() {
               updateCommandStatus(cmdId, "DELETED");
               Serial.println(">> [DELETE] Invalid slot ID — skipped.");
             }
+          }
+          // SYNC_FLASH command: reconcile hardware flash against Supabase cloud
+          else if (command == "SYNC_FLASH") {
+            Serial.println("\n[COMMAND] Cloud SYNC_FLASH request received...");
+            syncFlashWithSupabase();
+            updateCommandStatus(cmdId, "SYNCED");
+            soundCheckInSuccess();
           }
           else {
             Serial.printf("[COMMAND] Ignored unknown command #%d: %s\n", cmdId, command.c_str());
@@ -386,18 +506,46 @@ void processEnrollment() {
     return;
   }
 
-  // PASS 1: Capture First Image
+  // PASS 1: Capture First Image + Duplicate Fingerprint Check
   if (enrollProgress == 1) {
     uint8_t p = finger.getImage();
     if (p == FINGERPRINT_OK) {
       Serial.println(">> [ENROLL] Image 1 captured! Converting to template...");
       p = finger.image2Tz(1);
       if (p == FINGERPRINT_OK) {
-        soundEnrollStep();
-        Serial.println(">> [STEP 2] Template 1 generated successfully! Lift finger now...");
-        enrollStepMsg = "Image 1 OK! Lift finger...";
-        enrollProgress = 2;
-        updateCommandStatus(activeCommandId, "LIFT_FINGER");
+        // Check if this physical finger already exists in any R307 slot
+        uint8_t dupRes = finger.fingerSearch();
+        if (dupRes == FINGERPRINT_OK && finger.fingerID >= 1 && finger.fingerID <= 127) {
+          int existingSlot = finger.fingerID;
+          String oldName, oldRoll;
+          getStudentInfo(existingSlot, oldName, oldRoll);
+          duplicateSlotToReplace = existingSlot;
+          duplicateOldName = oldName;
+          duplicateOldRoll = oldRoll;
+
+          String cleanOldName = oldName;
+          cleanOldName.replace("\"", "");
+          cleanOldName.replace("\\", "");
+          cleanOldName.replace(":", " ");
+
+          Serial.printf(">> [DUPLICATE] Finger already registered in Slot #%d (%s)! Will replace with Slot #%d (%s).\n",
+                        existingSlot, oldName.c_str(), enrollTargetID, enrollTargetName.c_str());
+
+          soundEnrollStep();
+          delay(60);
+          soundEnrollStep();
+          enrollStepMsg = "Duplicate found (#" + String(existingSlot) + "). Replacing — lift finger...";
+          enrollProgress = 2;
+          String dupStatus = "DUPLICATE_REPLACED:" + String(existingSlot) + ":" + cleanOldName;
+          updateCommandStatus(activeCommandId, dupStatus.c_str());
+        } else {
+          duplicateSlotToReplace = 0;
+          soundEnrollStep();
+          Serial.println(">> [STEP 2] Template 1 generated successfully! Lift finger now...");
+          enrollStepMsg = "Image 1 OK! Lift finger...";
+          enrollProgress = 2;
+          updateCommandStatus(activeCommandId, "LIFT_FINGER");
+        }
       }
     }
   } 
@@ -412,7 +560,7 @@ void processEnrollment() {
       updateCommandStatus(activeCommandId, "PASS_2");
     }
   } 
-  // PASS 2: Capture Second Image & Store Template
+  // PASS 2: Capture Second Image, Remove Old Duplicate Slot & Store Template
   else if (enrollProgress == 3) {
     uint8_t p = finger.getImage();
     if (p == FINGERPRINT_OK) {
@@ -422,10 +570,24 @@ void processEnrollment() {
         Serial.println(">> [ENROLL] Creating unified biometric model...");
         p = finger.createModel();
         if (p == FINGERPRINT_OK) {
+          // If this finger existed in a different slot earlier, erase old slot atomically now
+          if (duplicateSlotToReplace >= 1 && duplicateSlotToReplace <= 127 && duplicateSlotToReplace != enrollTargetID) {
+            finger.deleteModel(duplicateSlotToReplace);
+            slotActiveInCloud[duplicateSlotToReplace] = false;
+            String okn = "n_" + String(duplicateSlotToReplace);
+            String okr = "r_" + String(duplicateSlotToReplace);
+            prefs.remove(okn.c_str());
+            prefs.remove(okr.c_str());
+            unmarkSlotInSupabase(duplicateSlotToReplace);
+            Serial.printf(">> [DUPLICATE] Erased old template from Slot #%d (%s).\n", duplicateSlotToReplace, duplicateOldName.c_str());
+          }
+
           Serial.printf(">> [ENROLL] Storing model into sensor flash slot #%d...\n", enrollTargetID);
           p = finger.storeModel(enrollTargetID);
           if (p == FINGERPRINT_OK) {
+            slotActiveInCloud[enrollTargetID] = true;
             saveStudent(enrollTargetID, enrollTargetName, enrollTargetRoll);
+            unmarkOtherOwnersOfSlot(enrollTargetRoll, enrollTargetID);
             markStudentEnrolledInSupabase(enrollTargetRoll, enrollTargetID);
             updateCommandStatus(activeCommandId, "SUCCESS");
 
@@ -446,6 +608,7 @@ void processEnrollment() {
             currentMode = MODE_ATTENDANCE;
             enrollProgress = 0;
             activeCommandId = 0;
+            duplicateSlotToReplace = 0;
           } else {
             finger.LEDcontrol(false);
             finger.LEDcontrol(FINGERPRINT_LED_OFF, 0, FINGERPRINT_LED_BLUE, 0);
@@ -454,15 +617,17 @@ void processEnrollment() {
             currentMode = MODE_ATTENDANCE;
             enrollProgress = 0;
             activeCommandId = 0;
+            duplicateSlotToReplace = 0;
           }
         } else {
           finger.LEDcontrol(false);
           finger.LEDcontrol(FINGERPRINT_LED_OFF, 0, FINGERPRINT_LED_BLUE, 0);
           soundUnrecognized();
-          updateCommandStatus(activeCommandId, "FAILED");
+          updateCommandStatus(activeCommandId, (p == FINGERPRINT_ENROLLMISMATCH) ? "FAILED_MISMATCH" : "FAILED");
           currentMode = MODE_ATTENDANCE;
           enrollProgress = 0;
           activeCommandId = 0;
+          duplicateSlotToReplace = 0;
         }
       }
     }
@@ -484,22 +649,37 @@ void processAttendance() {
         p = finger.fingerSearch();
         if (p == FINGERPRINT_OK) {
           int id = finger.fingerID;
-          String name, roll;
-          getStudentInfo(id, name, roll);
 
-          // Check if double scan within 30 seconds
-          if (id == lastScannedSlot && (millis() - lastScannedTime < 30000)) {
-            Serial.printf(">> [DOUBLE SCAN] Slot #%d (%s) already attended!\n", id, name.c_str());
-            soundDoubleScan();
+          // Prevent stale/deleted flash templates from falsely marking attendance
+          if (cloudSyncedOnce && (id < 1 || id > 127 || !slotActiveInCloud[id])) {
+            Serial.printf("\n>> [STALE SLOT] Slot #%d is NOT enrolled in Supabase. Erasing orphan template...\n", id);
+            if (id >= 1 && id <= 127) {
+              finger.deleteModel(id);
+              String kn = "n_" + String(id);
+              String kr = "r_" + String(id);
+              prefs.remove(kn.c_str());
+              prefs.remove(kr.c_str());
+            }
+            soundUnrecognized();
+            syncAttendanceToSupabase(0, "Unregistered Student", "N/A", "Unregistered", 0);
           } else {
-            Serial.println("\n---------------------------------------------------");
-            Serial.printf(">> [MATCH] Slot #%d | %s | PRN: %s (Score: %d)\n", id, name.c_str(), roll.c_str(), finger.confidence);
-            Serial.println("---------------------------------------------------");
+            String name, roll;
+            getStudentInfo(id, name, roll);
 
-            soundCheckInSuccess();
-            lastScannedSlot = id;
-            lastScannedTime = millis();
-            syncAttendanceToSupabase(id, name, roll, "Present", finger.confidence);
+            // Check if double scan within 30 seconds
+            if (id == lastScannedSlot && (millis() - lastScannedTime < 30000)) {
+              Serial.printf(">> [DOUBLE SCAN] Slot #%d (%s) already attended!\n", id, name.c_str());
+              soundDoubleScan();
+            } else {
+              Serial.println("\n---------------------------------------------------");
+              Serial.printf(">> [MATCH] Slot #%d | %s | PRN: %s (Score: %d)\n", id, name.c_str(), roll.c_str(), finger.confidence);
+              Serial.println("---------------------------------------------------");
+
+              soundCheckInSuccess();
+              lastScannedSlot = id;
+              lastScannedTime = millis();
+              syncAttendanceToSupabase(id, name, roll, "Present", finger.confidence);
+            }
           }
         } else if (p == FINGERPRINT_NOTFOUND) {
           Serial.println("\n>> [UNKNOWN] Unregistered fingerprint detected on optical prism.");
@@ -533,6 +713,7 @@ void handleSerialCommands() {
           enrollTargetID = targetSlot;
           enrollTargetName = sName;
           enrollTargetRoll = sRoll;
+          duplicateSlotToReplace = 0;
           currentMode = MODE_ENROLLING;
           enrollProgress = 1;
           enrollStartTime = millis();
@@ -565,15 +746,18 @@ void handleSerialCommands() {
     } else if (cmd == "CLEARALL" || cmd == "EMPTY") {
       finger.emptyDatabase();
       prefs.clear();
+      for (int i = 0; i < 128; i++) slotActiveInCloud[i] = false;
       Serial.println(">> [SERIAL] All templates in R307 flash database CLEARED!");
       soundCheckInSuccess();
+    } else if (cmd == "SYNC") {
+      syncFlashWithSupabase();
     } else if (cmd == "LIST") {
       finger.getTemplateCount();
       Serial.printf("R307 Template Count: %d\n", finger.templateCount);
     } else if (cmd == "BEEP") {
       soundCheckInSuccess();
     } else if (cmd == "HELP") {
-      Serial.println("Commands: ENROLL <id> | DELETE <id> | CLEARALL | LIST | BEEP | HELP");
+      Serial.println("Commands: ENROLL <id> | DELETE <id> | SYNC | CLEARALL | LIST | BEEP | HELP");
     }
   }
 }
@@ -631,6 +815,9 @@ void setup() {
     Serial.println("[OK] R307 Optical Fingerprint Sensor Handshake Successful!");
     finger.getTemplateCount();
     Serial.printf("[Sensor] Stored Biometric Templates in Flash: %d\n", finger.templateCount);
+    if (WiFi.status() == WL_CONNECTED) {
+      syncFlashWithSupabase();
+    }
   } else {
     Serial.println("[FAIL] R307 Sensor not responding on GPIO 4 / GPIO 2!");
     Serial.println("[FAIL] Check wiring: Yellow->D4, Green->D2, Red->VIN(5V), Black->GND");
@@ -660,6 +847,7 @@ void setup() {
       enrollTargetID = tid;
       enrollTargetName = sName;
       enrollTargetRoll = sRoll;
+      duplicateSlotToReplace = 0;
       currentMode = MODE_ENROLLING;
       enrollProgress = 1;
       enrollStartTime = millis();
