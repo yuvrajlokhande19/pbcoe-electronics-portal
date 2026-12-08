@@ -327,158 +327,169 @@ document.addEventListener("DOMContentLoaded", async function() {
 <main>
 <!--TITLE:PBCOE — Dept. of Electronics & Telecommunication Engineering (ETC)-->
 
-<!-- COLLEGE BANNER STRIP -->
+<!-- INSTITUTIONAL TOP BAR -->
 <div class="top-college-strip">
   <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-    <div style="display:flex;align-items:center;gap:14px;">
-      <img src="assets/images/pbcoe-round-seal.png" alt="PBCOE Seal" style="height:52px;width:52px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 12px rgba(56,189,248,0.35);">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="assets/images/pbcoe-round-seal.png" alt="PBCOE Seal" style="height:46px;width:46px;border-radius:50%;background:#fff;padding:2px;border:1.5px solid rgba(56,189,248,0.45);flex-shrink:0;">
       <div style="text-align:left;">
-        <h4 style="margin:0;font-size:1.05rem;color:var(--fg);font-weight:700;">PRIYADARSHINI BHAGWATI COLLEGE OF ENGINEERING</h4>
-        <p style="margin:2px 0 0;font-size:0.75rem;color:var(--muted);letter-spacing:0.04em;">LOKMANYA TILAK JANKALYAN SHIKSHAN SANSTHA (LTJSS) · NAGPUR · DTE CODE: EN 4177</p>
+        <h4 style="margin:0;font-size:0.98rem;color:var(--fg);font-weight:700;letter-spacing:0.01em;">PRIYADARSHINI BHAGWATI COLLEGE OF ENGINEERING</h4>
+        <p style="margin:2px 0 0;font-size:0.74rem;color:var(--muted);">LTJSS Nagpur · Dept. of Electronics &amp; Telecommunication · DTE Code: EN 4177</p>
       </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <span class="pill ok" style="font-size:0.72rem;padding:3px 10px;">NAAC GRADE 'A+'</span>
-      <span class="pill mid" style="font-size:0.72rem;padding:3px 10px;">AICTE APPROVED</span>
-      <span class="pill ok" style="font-size:0.72rem;padding:3px 10px;">RTMNU AFFILIATED</span>
+      <span class="pill ok" style="font-size:0.7rem;padding:3px 10px;">NAAC GRADE 'A+'</span>
+      <span class="pill mid" style="font-size:0.7rem;padding:3px 10px;">AICTE &amp; RTMNU</span>
     </div>
   </div>
 </div>
 
-<!-- ================= CLEAN PROFESSIONAL HERO SECTION ================= -->
-<section class="hero circuit-bg" style="position:relative;overflow:hidden;padding:3rem 0 3.5rem;">
-  <div class="blob blue" style="width:380px;height:380px;top:-120px;right:-80px;z-index:1;pointer-events:none;"></div>
-  <div class="blob yellow" style="width:280px;height:280px;bottom:-100px;left:-60px;z-index:1;pointer-events:none;"></div>
+<!-- ================= CLEAN RELIABLE HERO SECTION ================= -->
+<section class="home-hero circuit-bg">
+  <div class="blob blue" style="width:360px;height:360px;top:-120px;right:-80px;z-index:1;pointer-events:none;opacity:0.45;"></div>
 
-  <div class="container hero-grid" style="align-items:center;position:relative;z-index:2;gap:2.5rem;">
-    <div class="hero-copy">
-      <div class="crumb reveal" style="--d:.02s;margin-bottom:0.75rem;">
-        <span style="color:var(--blue);font-weight:700;">DEPT. OF ELECTRONICS &amp; TELECOMMUNICATION</span> · DTE EN 4177 · ESTD 2008
+  <div class="container home-hero-grid">
+    <!-- Left Column: Immediate-render clear headline & primary actions -->
+    <div>
+      <div class="home-eyebrow">
+        <span>DEPT. OF ELECTRONICS &amp; TELECOMMUNICATION · ESTD 2008</span>
       </div>
-      <h1 class="reveal" style="--d:.08s;font-size:clamp(2rem,3.8vw,3.15rem);line-height:1.15;margin-bottom:1rem;">
-        Where Circuits Become <br><span class="grad">Careers.</span>
+
+      <h1>
+        Electronics Engineering,<br>
+        <span class="grad">Built for Real Hardware.</span>
       </h1>
-      <p class="lead reveal" style="--d:.16s;font-size:1.02rem;color:var(--muted);line-height:1.65;margin-bottom:1.6rem;">
-        Official academic, laboratory, and biometric attendance portal for the Department of Electronics &amp; Telecommunication Engineering, Priyadarshini Bhagwati College of Engineering, Nagpur.
+
+      <p class="home-hero-lead">
+        Official academic, laboratory, and cloud biometric portal for the Department of Electronics &amp; Telecommunication Engineering (B.Tech 5th Semester · NEP 2020), PBCOE Nagpur.
       </p>
 
-      <div class="hero-cta reveal" style="--d:.24s;display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.4rem;">
         <a href="attendance.html" class="btn btn-primary">🪪 Biometric Attendance</a>
         <a href="student-portal.html" class="btn btn-ghost">🎓 Student Portal</a>
-        <a href="simulator.html" class="btn btn-ghost">⚡ Circuit Lab</a>
+        <a href="faculty-portal.html" class="btn btn-ghost">🛡️ Faculty Console</a>
       </div>
 
-      <div class="hero-badges reveal" style="--d:.32s;margin-top:1.5rem;">
-        <span class="chip"><i></i>R307 BIOMETRIC SYSTEM</span>
-        <span class="chip warn"><i></i>B.TECH 5TH SEM · NEP 2020</span>
-        <span class="chip"><i></i>NAAC GRADE 'A+'</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="chip" id="home-hero-status-chip"><i></i>SYNCING CLOUD...</span>
+        <span class="chip warn"><i></i>R307 + ESP32 STATION</span>
+        <span class="chip"><i></i>65 ACTIVE CANDIDATES</span>
       </div>
     </div>
 
-    <!-- Clean Institutional Quick-Access Card (Replaces 3D ESP Stage) -->
-    <div class="card reveal zoom" style="--d:.18s;padding:24px;border-radius:18px;border:1px solid var(--glass-border);background:var(--glass-strong);box-shadow:var(--shadow);">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+    <!-- Right Column: Reliable Live Portal Hub Card -->
+    <div class="home-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border);gap:10px;">
         <div>
-          <span style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;color:var(--blue);text-transform:uppercase;">Department Portal Access</span>
-          <h3 style="margin:2px 0 0;font-size:1.15rem;color:var(--fg);">ETC Academic Hub · Session 2026</h3>
+          <span style="font-size:0.7rem;font-weight:700;letter-spacing:0.07em;color:var(--blue);text-transform:uppercase;">Department Hub · 2026</span>
+          <h3 style="margin:2px 0 0;font-size:1.1rem;color:var(--fg);">Quick Portal Access</h3>
         </div>
-        <span class="pill ok" id="home-cloud-pill" style="font-size:0.7rem;">● ONLINE</span>
+        <span class="pill mid" id="home-cloud-pill" style="font-size:0.7rem;white-space:nowrap;">● CONNECTING</span>
       </div>
 
-      <div style="display:grid;gap:10px;margin-bottom:16px;">
-        <a href="attendance.html" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px solid var(--border);text-decoration:none;color:var(--fg);">
-          <div style="display:flex;align-items:center;gap:10px;">
+      <div class="home-panel-kpis">
+        <div class="home-kpi-mini">
+          <span>Active Cohort</span>
+          <strong id="home-cohort-count">65 Students</strong>
+        </div>
+        <div class="home-kpi-mini">
+          <span>Biometric Enrolled</span>
+          <strong id="home-enrolled-count">Syncing...</strong>
+        </div>
+      </div>
+
+      <div class="home-link-list">
+        <a href="attendance.html" class="home-link-item">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span style="font-size:1.25rem;">🪪</span>
-            <div>
-              <div style="font-weight:700;font-size:0.9rem;">Biometric Attendance Station</div>
-              <div style="font-size:0.75rem;color:var(--muted);">Live scan stream, enrollment &amp; hourly slots</div>
+            <div style="min-width:0;">
+              <div class="title">Biometric Attendance Station</div>
+              <div class="sub">Live scan stream, enrollment &amp; hourly slots</div>
             </div>
           </div>
           <span style="color:var(--blue);font-weight:700;">→</span>
         </a>
 
-        <a href="student-portal.html" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px solid var(--border);text-decoration:none;color:var(--fg);">
-          <div style="display:flex;align-items:center;gap:10px;">
+        <a href="student-portal.html" class="home-link-item">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span style="font-size:1.25rem;">🎓</span>
-            <div>
-              <div style="font-weight:700;font-size:0.9rem;">Student Portal</div>
-              <div style="font-size:0.75rem;color:var(--muted);">Attendance record, timetable &amp; documents</div>
+            <div style="min-width:0;">
+              <div class="title">Student Portal</div>
+              <div class="sub">Personal attendance %, timetable &amp; documents</div>
             </div>
           </div>
           <span style="color:var(--blue);font-weight:700;">→</span>
         </a>
 
-        <a href="faculty-portal.html" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px solid var(--border);text-decoration:none;color:var(--fg);">
-          <div style="display:flex;align-items:center;gap:10px;">
+        <a href="faculty-portal.html" class="home-link-item">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span style="font-size:1.25rem;">🛡️</span>
-            <div>
-              <div style="font-weight:700;font-size:0.9rem;">Faculty &amp; Admin Console</div>
-              <div style="font-size:0.75rem;color:var(--muted);">Cohort management, notices &amp; timetable</div>
+            <div style="min-width:0;">
+              <div class="title">Faculty &amp; Admin Console</div>
+              <div class="sub">Notices, cohort management &amp; reports</div>
             </div>
           </div>
           <span style="color:var(--blue);font-weight:700;">→</span>
         </a>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.76rem;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);">
         <span>HOD: <strong style="color:var(--fg);">Dr. Pravin B. Pokle</strong></span>
-        <span>Cohort: <strong style="color:var(--fg);">65 Students</strong></span>
+        <span>Coordinator: <strong style="color:var(--fg);">Mr. Suhas D. Kakde</strong></span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= TICKER ================= -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track" data-ticker>
-    <span><b>COLLEGE:</b> PRIYADARSHINI BHAGWATI COLLEGE OF ENGINEERING</span><span class="dot">//</span>
-    <span><b>DEPARTMENT:</b> ELECTRONICS &amp; TELECOMMUNICATION (ETC)</span><span class="dot">//</span>
-    <span><b>PRINCIPAL:</b> DR. A. M. SHENDE</span><span class="dot">//</span>
-    <span><b>HOD:</b> DR. PRAVIN B. POKLE</span><span class="dot">//</span>
-    <span><b>ACADEMIC COORDINATOR:</b> MR. SUHAS D. KAKDE</span><span class="dot">//</span>
-    <span><b>DTE CODE:</b> EN 4177</span><span class="dot">//</span>
-    <span><b>NEP SCHEME:</b> B.TECH 5TH SEMESTER EMBEDDED SYSTEMS &amp; COMM LABS</span><span class="dot">//</span>
-  </div>
-</div>
-
-<!-- ================= STATS ================= -->
-<section class="section" style="padding-block:3.5rem">
-  <div class="container stats-grid" data-stagger>
-    <div class="glass stat"><div class="num"><span data-count="65">65</span></div><div class="lbl">5th Sem Cohort</div></div>
-    <div class="glass stat"><div class="num"><span data-count="14">14</span></div><div class="lbl">Advanced Laboratories</div></div>
-    <div class="glass stat"><div class="num"><span data-count="100">100</span>%</div><div class="lbl">Biometric Cloud Tracking</div></div>
-    <div class="glass stat"><div class="num" style="font-size:1.8rem;color:var(--yellow);">Grade A+</div><div class="lbl">NAAC Accreditation</div></div>
+<!-- ================= DEPARTMENT SNAPSHOT METRICS ================= -->
+<section class="section" style="padding-block:2.4rem 1.8rem;">
+  <div class="container stats-grid">
+    <div class="glass stat">
+      <div class="num" id="home-stat-cohort">65</div>
+      <div class="lbl">5th Sem Students</div>
+    </div>
+    <div class="glass stat">
+      <div class="num">14</div>
+      <div class="lbl">Department Labs</div>
+    </div>
+    <div class="glass stat">
+      <div class="num">4 Core</div>
+      <div class="lbl">NEP 2020 Subjects</div>
+    </div>
+    <div class="glass stat">
+      <div class="num" style="color:var(--yellow);">Grade A+</div>
+      <div class="lbl">NAAC Accredited</div>
+    </div>
   </div>
 </section>
 
 <!-- ================= HOD DESK & LEADERSHIP ================= -->
-<section class="section" style="padding-top:0;">
+<section class="section" style="padding-block:1.5rem 2.2rem;">
   <div class="container">
-    <div class="featured-card reveal zoom">
-      <div style="display:flex;gap:30px;align-items:center;flex-wrap:wrap;">
+    <div class="featured-card">
+      <div style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;">
         <div style="text-align:center;">
-          <img src="assets/images/faculty-dr-pravin-pokle.jpg" alt="Dr. Pravin B. Pokle" style="width:140px;height:155px;border-radius:18px;object-fit:cover;border:3px solid var(--blue);box-shadow:0 10px 28px rgba(56,189,248,0.35);" onerror="this.src='https://ui-avatars.com/api/?name=Pravin+Pokle&background=0284c7&color=fff&size=200'">
-          <div style="margin-top:10px;">
-            <span class="pill ok" style="font-size:0.72rem;padding:3px 10px;">HEAD OF DEPARTMENT</span>
+          <img src="assets/images/faculty-dr-pravin-pokle.jpg" alt="Dr. Pravin B. Pokle" style="width:128px;height:142px;border-radius:16px;object-fit:cover;border:2.5px solid var(--blue);box-shadow:0 8px 22px rgba(56,189,248,0.28);" onerror="this.src='https://ui-avatars.com/api/?name=Pravin+Pokle&background=0284c7&color=fff&size=200'">
+          <div style="margin-top:8px;">
+            <span class="pill ok" style="font-size:0.7rem;padding:3px 9px;">HEAD OF DEPARTMENT</span>
           </div>
         </div>
-        <div style="flex:1;min-width:300px;">
+        <div style="flex:1;min-width:260px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h2 style="margin:0;font-size:1.6rem;color:var(--fg);">Dr. Pravin B. Pokle</h2>
-            <span class="pill mid" style="font-size:0.75rem;">Associate Professor &amp; HOD</span>
+            <h2 style="margin:0;font-size:1.45rem;color:var(--fg);">Dr. Pravin B. Pokle</h2>
+            <span class="pill mid" style="font-size:0.74rem;">Associate Professor &amp; HOD</span>
           </div>
-          <p style="font-family:var(--font-display);font-size:0.86rem;letter-spacing:0.08em;color:var(--blue);margin-top:4px;">
-            PhD (Electronics Engg.) · M.Tech (VLSI) · B.E. (Electronics Engg.) · 26+ Years Experience
+          <p style="font-family:var(--font-display);font-size:0.82rem;letter-spacing:0.05em;color:var(--blue);margin:4px 0 10px;">
+            PhD (Electronics Engg.) · M.Tech (VLSI) · 26+ Years Experience
           </p>
-          <div class="featured-quote">
-            "The Department of Electronics &amp; Telecommunication Engineering at PBCOE was established in 2008 with an intake of 60 students. Under the institutional guidance of Principal <strong>Dr. A. M. Shende</strong>, we focus on bridging rigorous academic principles with practical industry engineering — encompassing Embedded Systems, VLSI physical design, digital signal processing, and IoT automation. We prepare our graduates to meet global technological challenges with competence, confidence, and ethics."
+          <div class="featured-quote" style="margin-bottom:12px;">
+            "Established in 2008 under Principal <strong>Dr. A. M. Shende</strong>, PBCOE ETC bridges academic rigor with real engineering practice across Embedded Systems, VLSI design, signal processing, and IoT automation."
           </div>
-          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <span class="pill ok">PhD Supervisor RTMNU</span>
-            <span class="pill ok">Member BOS RTMNU</span>
             <span class="pill ok">02 Patents</span>
-            <span class="pill ok">32+ Peer-Reviewed Papers</span>
-            <a href="faculty.html" class="btn btn-sm btn-ghost" style="padding:4px 12px;font-size:0.8rem;">View Full Faculty Directory →</a>
+            <span class="pill ok">32+ Research Papers</span>
+            <a href="faculty.html" class="btn btn-sm btn-ghost" style="padding:4px 12px;font-size:0.8rem;">View Faculty Directory →</a>
           </div>
         </div>
       </div>
@@ -486,325 +497,105 @@ document.addEventListener("DOMContentLoaded", async function() {
   </div>
 </section>
 
-<!-- ================= INTERACTIVE HARDWARE & LAB ARCHITECTURE EXPLORER ================= -->
-<section class="section" style="padding-top:1.5rem;padding-bottom:2rem;">
+<!-- ================= 5TH SEMESTER NEP CORE COURSES ================= -->
+<section class="section" style="padding-block:1.5rem 2.2rem;">
   <div class="container">
-    <div class="center reveal" style="margin-bottom:2rem;">
-      <span class="kicker">// INTERACTIVE SYSTEM ARCHITECTURE</span>
-      <h2 class="section-title">Department Technology &amp; <span class="grad-text">Hardware Stack</span></h2>
-      <p class="section-sub">Explore the foundational engineering technologies built, programmed, and researched at PBCOE ETC.</p>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem;">
+      <div>
+        <span class="kicker">// 5TH SEMESTER NEP 2020</span>
+        <h2 class="section-title" style="margin:0;">Core Academic Courses</h2>
+      </div>
+      <a href="academics.html" class="btn btn-sm btn-ghost">Timetable &amp; Syllabus →</a>
     </div>
 
-    <!-- Interactive Tabs -->
-    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;">
-      <button class="btn btn-sm btn-primary" id="btn-hw-biometric" onclick="switchHwTab('biometric')">🪪 Biometric IoT Cloud Station</button>
-      <button class="btn btn-sm btn-ghost" id="btn-hw-vhdl" onclick="switchHwTab('vhdl')">💻 VHDL &amp; FPGA Synthesis</button>
-      <button class="btn btn-sm btn-ghost" id="btn-hw-embedded" onclick="switchHwTab('embedded')">⚡ ARM Cortex Embedded Systems</button>
-      <button class="btn btn-sm btn-ghost" id="btn-hw-rf" onclick="switchHwTab('rf')">📡 RF &amp; Wireless Telemetry</button>
-    </div>
-
-    <!-- Tab 1: Biometric Node -->
-    <div id="hw-tab-biometric" class="card reveal zoom" style="padding:28px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:24px;align-items:center;">
-        <div>
-          <span class="pill ok" style="margin-bottom:8px;display:inline-block;">ACTIVE HARDWARE STATION</span>
-          <h3 style="margin:0 0 10px;font-size:1.35rem;color:var(--fg);">ESP32 + R307 Optical Biometric Pipeline</h3>
-          <p style="font-size:0.9rem;line-height:1.6;color:var(--muted);">
-            High-accuracy dual-pass optical fingerprint acquisition node stationed in the department. Captures 500 DPI biometric ridges via the R307 prism sensor, converts minutiae vectors into secure encrypted templates, and transmits real-time telemetry packets directly to the central institutional attendance database over Wi-Fi.
-          </p>
-          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
-            <a href="attendance.html" class="btn btn-sm btn-primary">Open Live Attendance Station ⚡</a>
-            <a href="student-portal.html" class="btn btn-sm btn-ghost">Candidate Verification Hub →</a>
-          </div>
+    <div class="home-courses-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pill ok">ET501T · 4 Credits</span>
+          <span class="pill mid">+ ET503P Lab</span>
         </div>
-        <div style="background:var(--bg-2);border:1px solid var(--glass-border);border-radius:16px;padding:20px;font-family:var(--font-mono);font-size:0.8rem;">
-          <div style="color:var(--blue);font-weight:700;margin-bottom:8px;">// HARDWARE SPECIFICATIONS</div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Core Microcontroller:</span><strong style="color:var(--fg);">ESP32 WROOM-32 (240MHz)</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Optical Sensor:</span><strong style="color:var(--fg);">R307 Dual-Pass 500 DPI</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Network Protocol:</span><strong style="color:var(--fg);">IEEE 802.11 b/g/n HTTPS</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;">
-            <span>Registered Cohort:</span><strong style="color:#22c55e;">65 Students Active</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab 2: VHDL & FPGA -->
-    <div id="hw-tab-vhdl" class="card reveal zoom" style="display:none;padding:28px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:24px;align-items:center;">
-        <div>
-          <span class="pill mid" style="margin-bottom:8px;display:inline-block;">ET506-1T &amp; ET507P COURSE</span>
-          <h3 style="margin:0 0 10px;font-size:1.35rem;color:var(--fg);">Digital System Design Using VHDL &amp; FPGA</h3>
-          <p style="font-size:0.9rem;line-height:1.6;color:var(--muted);">
-            Led by <strong>Dr. Jayant Y. Hande</strong>, students design complex digital systems from finite state machines (FSM) to ALU pipelines. Workstations feature Xilinx Vivado for behavioral simulation, RTL elaboration, synthesis, and physical bitstream deployment onto Spartan/Artix FPGA kits.
-          </p>
-          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
-            <a href="academics.html#syllabus" class="btn btn-sm btn-primary">Explore VHDL Syllabus Bank</a>
-            <a href="facilities.html" class="btn btn-sm btn-ghost">View VLSI Suite Labs →</a>
-          </div>
-        </div>
-        <div style="background:var(--bg-2);border:1px solid var(--glass-border);border-radius:16px;padding:20px;font-family:var(--font-mono);font-size:0.8rem;">
-          <div style="color:var(--blue);font-weight:700;margin-bottom:8px;">// LAB ARTIFACTS &amp; TOOLING</div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>EDA Environment:</span><strong style="color:var(--fg);">Xilinx Vivado / ModelSim</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Target Hardware:</span><strong style="color:var(--fg);">Xilinx Artix-7 FPGA Trainers</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Faculty Incharge:</span><strong style="color:var(--fg);">Dr. Jayant Y. Hande</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;">
-            <span>Credits:</span><strong style="color:#f59e0b;">3 Theory + 1 Practical</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab 3: Embedded Systems -->
-    <div id="hw-tab-embedded" class="card reveal zoom" style="display:none;padding:28px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:24px;align-items:center;">
-        <div>
-          <span class="pill ok" style="margin-bottom:8px;display:inline-block;">ET501T &amp; ET503P COURSE</span>
-          <h3 style="margin:0 0 10px;font-size:1.35rem;color:var(--fg);">ARM Cortex-M &amp; Embedded C Systems</h3>
-          <p style="font-size:0.9rem;line-height:1.6;color:var(--muted);">
-            Guided by Academic Coordinator <strong>Mr. Suhas D. Kakde</strong>, students master 32-bit ARM Cortex architecture, register-level memory mapping, NVIC interrupts, DMA transfers, and industry peripheral protocols (I2C, SPI, UART, CAN Bus).
-          </p>
-          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
-            <a href="simulator.html" class="btn btn-sm btn-primary">Try Interactive Simulator</a>
-            <a href="academics.html" class="btn btn-sm btn-ghost">View 5th Sem Timetable →</a>
-          </div>
-        </div>
-        <div style="background:var(--bg-2);border:1px solid var(--glass-border);border-radius:16px;padding:20px;font-family:var(--font-mono);font-size:0.8rem;">
-          <div style="color:var(--blue);font-weight:700;margin-bottom:8px;">// PLATFORM SPECIFICATIONS</div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Target CPU:</span><strong style="color:var(--fg);">STM32 ARM Cortex-M4</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Development IDE:</span><strong style="color:var(--fg);">Keil uVision / STM32CubeIDE</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Faculty Incharge:</span><strong style="color:var(--fg);">Mr. Suhas D. Kakde</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;">
-            <span>Credits:</span><strong style="color:#22c55e;">4 Theory + 1 Practical</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab 4: RF & Wireless -->
-    <div id="hw-tab-rf" class="card reveal zoom" style="display:none;padding:28px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:24px;align-items:center;">
-        <div>
-          <span class="pill mid" style="margin-bottom:8px;display:inline-block;">ET502T &amp; ET504P COURSE</span>
-          <h3 style="margin:0 0 10px;font-size:1.35rem;color:var(--fg);">Communication Electronics &amp; RF Systems</h3>
-          <p style="font-size:0.9rem;line-height:1.6;color:var(--muted);">
-            Under course incharge <strong>Mrs. Jayshri Salodkar (Shelke)</strong> and signals faculty <strong>Mrs. Nisha N. Naukarkar</strong>, the lab covers analog and digital modulation, Superheterodyne receivers, microwave testbenches, antenna arrays, and FFT spectrum analysis.
-          </p>
-          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
-            <a href="facilities.html" class="btn btn-sm btn-primary">Explore RF Benches</a>
-            <a href="tools.html" class="btn btn-sm btn-ghost">Engineering Calculators →</a>
-          </div>
-        </div>
-        <div style="background:var(--bg-2);border:1px solid var(--glass-border);border-radius:16px;padding:20px;font-family:var(--font-mono);font-size:0.8rem;">
-          <div style="color:var(--blue);font-weight:700;margin-bottom:8px;">// LABORATORY INSTRUMENTS</div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Measurement:</span><strong style="color:var(--fg);">Spectrum Analyzers &amp; DSOs</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Modulation:</span><strong style="color:var(--fg);">AM, FM, QPSK, 16-QAM</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-            <span>Faculty Incharges:</span><strong style="color:var(--fg);">Mrs. J. Shelke &amp; Mrs. N. Naukarkar</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:4px 0;">
-            <span>Frequency Range:</span><strong style="color:#38bdf8;">100 kHz — 3.0 GHz</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= CALIBRATION SCROLLYTELLING PROTOCOL ================= -->
-<section class="section circuit-bg" id="calibration" style="padding-top:2rem">
-  <div class="blob violet" style="width:380px;height:380px;top:20%;right:-140px"></div>
-  <div class="container">
-    <div class="center reveal">
-      <span class="kicker">// INTERACTIVE PROTOCOL</span>
-      <h2 class="section-title">Circuit Calibration <span class="grad-text">Protocol</span></h2>
-      <p class="section-sub">Scroll to run the department's signature gamified sequence — watch the oscilloscope respond as you calibrate each stage of the signal chain.</p>
-    </div>
-    <br><br>
-    <div class="calibration">
-      <aside class="cal-sticky reveal left">
-        <div class="cal-screen">
-          <header><span>OSC-01 · LIVE</span><span id="cal-mode">SINE SWEEP</span></header>
-          <canvas id="cal-wave" height="170"></canvas>
-          <div class="cal-meter"><i id="cal-meter-fill"></i></div>
-          <div class="cal-readout"><span>CALIBRATION</span><b id="cal-pct">0%</b></div>
-        </div>
-      </aside>
-      <div class="cal-steps">
-        <article class="card cal-step reveal right">
-          <span class="step-no">STAGE_01 // SIGNAL SOURCE</span>
-          <h3>Generate the Carrier</h3>
-          <p>Every system begins with a clean source. In Semester 1 you'll build Wien bridge oscillators and function generators by hand — the same waveform now sweeping on the scope.</p>
-        </article>
-        <article class="card cal-step reveal right">
-          <span class="step-no">STAGE_02 // DIGITAL SWITCHING</span>
-          <h3>Square Up the Logic</h3>
-          <p>Analog meets digital. Flip-flops, counters, and 555 timers convert smooth carriers into crisp clock edges that drive every processor on Earth.</p>
-        </article>
-        <article class="card cal-step reveal right">
-          <span class="step-no">STAGE_03 // POWER MODULATION</span>
-          <h3>Gate the Energy</h3>
-          <p>PWM is how modern electronics breathe — motor drivers, SMPS units, Class-D amplifiers. You'll tune duty cycles on real MOSFET breadboards in our Power Lab.</p>
-        </article>
-        <article class="card cal-step reveal right">
-          <span class="step-no">STAGE_04 // SIGNAL CONDITIONING</span>
-          <h3>Filter Out the Noise</h3>
-          <p>Real signals are messy. Active filters, op-amp stages and ADC pipelines scrub interference before a single bit reaches your microcontroller.</p>
-        </article>
-        <article class="card cal-step reveal right">
-          <span class="step-no">STAGE_05 // SYSTEM LOCK</span>
-          <h3>Achieve Lock. Ship Product.</h3>
-          <p>I&amp;Q aligned, jitter minimized, protocol stable. This is the moment an engineering student becomes an engineer — and where your journey at PBCOE begins.</p>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= 5TH SEMESTER NEP 2020 CURRICULUM ================= -->
-<section class="section" style="padding-top:1rem;">
-  <div class="container">
-    <div class="center reveal" style="margin-bottom:2rem;">
-      <span class="kicker">// 5TH SEMESTER NEP 2020 CURRICULUM</span>
-      <h2 class="section-title">Core Academic &amp; Hands-on Laboratory Courses</h2>
-      <p class="section-sub">Approved RTMNU NEP Scheme for B.Tech Electronics &amp; Telecommunication Engineering</p>
-    </div>
-
-    <div class="grid-3" data-stagger>
-      <div class="card reveal zoom">
-        <div class="icon-chip b" style="font-weight:700;">ET501T</div>
-        <h3>Embedded Systems</h3>
-        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Faculty: Mr. Suhas D. Kakde (Academic Coordinator)</p>
-        <p style="margin-top:8px;font-size:0.88rem;line-height:1.5;">Microcontroller architecture, ARM Cortex programming, timers, UART/SPI/I2C communication, and sensor interfacing.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="pill ok">4 Credits</span>
-          <span class="pill mid">ET503P Lab Co-requisite</span>
-        </div>
+        <h3 style="margin:0 0 4px;">Embedded Systems</h3>
+        <p style="font-size:0.82rem;color:var(--blue);margin:0 0 8px;">Mr. Suhas D. Kakde (Academic Coordinator)</p>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;margin:0;">ARM Cortex-M architecture, timers, interrupts, UART/SPI/I2C protocols, and real-time hardware interfacing.</p>
       </div>
 
-      <div class="card reveal zoom">
-        <div class="icon-chip y" style="font-weight:700;">ET502T</div>
-        <h3>Communication Electronics</h3>
-        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Faculty: Mrs. Jayshri Salodkar (Shelke)</p>
-        <p style="margin-top:8px;font-size:0.88rem;line-height:1.5;">Modulation schemes, RF transceivers, superheterodyne receivers, noise analysis, and digital link budgets.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="pill ok">4 Credits</span>
-          <span class="pill mid">ET504P Lab Co-requisite</span>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pill ok">ET502T · 4 Credits</span>
+          <span class="pill mid">+ ET504P Lab</span>
         </div>
+        <h3 style="margin:0 0 4px;">Communication Electronics</h3>
+        <p style="font-size:0.82rem;color:var(--blue);margin:0 0 8px;">Mrs. Jayshri Salodkar (Shelke)</p>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;margin:0;">Analog &amp; digital modulation, RF transceivers, superheterodyne receivers, and communication link analysis.</p>
       </div>
 
-      <div class="card reveal zoom">
-        <div class="icon-chip r" style="font-weight:700;">ET505T</div>
-        <h3>Signals &amp; Systems</h3>
-        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Faculty: Mrs. Nisha N. Naukarkar</p>
-        <p style="margin-top:8px;font-size:0.88rem;line-height:1.5;">Continuous and discrete-time signals, LTI systems, convolution, Fourier transform, and Z-transform system stability.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="pill ok">3 Credits</span>
-          <span class="pill ok">RTMNU Theory</span>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pill ok">ET505T · 3 Credits</span>
+          <span class="pill ok">RTMNU Core</span>
         </div>
+        <h3 style="margin:0 0 4px;">Signals &amp; Systems</h3>
+        <p style="font-size:0.82rem;color:var(--blue);margin:0 0 8px;">Mrs. Nisha N. Naukarkar</p>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;margin:0;">Continuous/discrete signals, LTI systems, convolution, Fourier analysis, and Z-transform system stability.</p>
       </div>
 
-      <div class="card reveal zoom">
-        <div class="icon-chip g" style="font-weight:700;">ET506-1T</div>
-        <h3>Digital System Design using VHDL</h3>
-        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Faculty: Dr. Jayant Y. Hande</p>
-        <p style="margin-top:8px;font-size:0.88rem;line-height:1.5;">VHDL syntax, behavioral modeling, finite state machines (FSM), testbenches, and FPGA hardware synthesis.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="pill ok">3 Credits</span>
-          <span class="pill mid">ET507P FPGA Lab</span>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pill ok">ET506-1T · 3 Credits</span>
+          <span class="pill mid">+ ET507P FPGA Lab</span>
         </div>
-      </div>
-
-      <div class="card reveal zoom">
-        <div class="icon-chip" style="background:linear-gradient(135deg,#0284c7,#38bdf8);font-weight:700;">IOT-NODE</div>
-        <h3>Biometric IoT System</h3>
-        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Incharge: Mr. Suhas D. Kakde &amp; Dr. Jayant Hande</p>
-        <p style="margin-top:8px;font-size:0.88rem;line-height:1.5;">Real-time R307 optical fingerprint scanner connected to ESP32 node with direct wireless cloud telemetry and student portal sync.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="pill ok">Active Hardware</span>
-          <a href="attendance.html" class="pill ok">Open Biometric Station ⚡</a>
-        </div>
-      </div>
-
-      <div class="card reveal zoom">
-        <div class="icon-chip v" style="font-weight:700;">ARCADE</div>
-        <h3>Play-Together Logic Arcade</h3>
-        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Single &amp; 2-Player Logic Duel</p>
-        <p style="margin-top:8px;font-size:0.88rem;line-height:1.5;">Head-to-head 2-player truth table speed battles, GPIO simulator, and 5th sem embedded math puzzles.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
-          <a href="games.html" class="pill ok">Play Together 🎮</a>
-        </div>
+        <h3 style="margin:0 0 4px;">Digital System Design (VHDL)</h3>
+        <p style="font-size:0.82rem;color:var(--blue);margin:0 0 8px;">Dr. Jayant Y. Hande</p>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;margin:0;">VHDL modeling, finite state machines (FSM), Vivado simulation, and FPGA synthesis onto hardware kits.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ================= OFFICIAL NOTICE BOARD ================= -->
-<section class="section" style="padding-top:1rem;">
+<section class="section" style="padding-block:1.5rem 2.2rem;">
   <div class="container">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px;">
       <div>
         <span class="kicker">// DEPARTMENT ANNOUNCEMENTS</span>
         <h2 class="section-title" style="margin:0;">Official ETC Notice Board</h2>
       </div>
-      <a href="student-portal.html" class="btn btn-sm btn-ghost">View All Notices &amp; Discussion Hub →</a>
+      <a href="student-portal.html" class="btn btn-sm btn-ghost">All Notices &amp; Student Hub →</a>
     </div>
 
     <div id="home-notices-container" class="grid-3">
-      <div class="card reveal zoom" style="border-top:3px solid var(--blue);">
+      <div class="card" style="border-top:3px solid var(--blue);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span class="pill ok" style="font-size:0.7rem;">EXAMINATION</span>
-          <small style="color:var(--muted);font-size:0.72rem;">26/10/2026</small>
+          <span class="pill ok" style="font-size:0.7rem;">BIOMETRICS</span>
+          <small style="color:var(--muted);font-size:0.72rem;">Session 2026</small>
         </div>
-        <h4 style="margin:0 0 8px;font-size:1.02rem;color:var(--fg);">B.Tech 5th Sem Sessional-I Examination Schedule</h4>
-        <p style="font-size:0.86rem;color:var(--fg);opacity:0.88;line-height:1.5;">Sessional-I examination for Embedded Systems (ET501T), Communication Electronics (ET502T), and VHDL (ET506-1T) commences from next week.</p>
-        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--glass-border);padding-top:8px;">
+        <h4 style="margin:0 0 8px;font-size:1rem;color:var(--fg);">R307 Biometric Attendance Active</h4>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin:0;">5th semester candidates can enroll and track lecture-wise attendance in real time via the Biometric Station.</p>
+        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;">
+          Issued by: <strong style="color:var(--fg);">Mr. Suhas D. Kakde</strong>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--glass-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pill ok" style="font-size:0.7rem;">ACADEMICS</span>
+          <small style="color:var(--muted);font-size:0.72rem;">NEP 2020</small>
+        </div>
+        <h4 style="margin:0 0 8px;font-size:1rem;color:var(--fg);">5th Semester Laboratory Schedule</h4>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin:0;">Embedded Systems, Communication, and VHDL FPGA labs run weekly in E-101, E-204, and E-205 per batch timetable.</p>
+        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;">
           Issued by: <strong style="color:var(--fg);">Dr. Pravin B. Pokle (HOD, ETC)</strong>
         </div>
       </div>
 
-      <div class="card reveal zoom" style="border-top:3px solid var(--glass-border);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span class="pill ok" style="font-size:0.7rem;">BIOMETRICS</span>
-          <small style="color:var(--muted);font-size:0.72rem;">26/10/2026</small>
-        </div>
-        <h4 style="margin:0 0 8px;font-size:1.02rem;color:var(--fg);">Biometric Registration &amp; Optical Slot Allocation</h4>
-        <p style="font-size:0.86rem;color:var(--fg);opacity:0.88;line-height:1.5;">All 65 candidates of the 5th semester cohort must complete R307 optical fingerprint registration at Biometric Station #1 for RTMNU attendance records.</p>
-        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--glass-border);padding-top:8px;">
-          Issued by: <strong style="color:var(--fg);">Mr. Suhas D. Kakde (Academic Coordinator)</strong>
-        </div>
-      </div>
-
-      <div class="card reveal zoom" style="border-top:3px solid var(--glass-border);">
+      <div class="card" style="border-top:3px solid var(--glass-border);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <span class="pill mid" style="font-size:0.7rem;">WORKSHOP</span>
-          <small style="color:var(--muted);font-size:0.72rem;">26/10/2026</small>
+          <small style="color:var(--muted);font-size:0.72rem;">VLSI Lab</small>
         </div>
-        <h4 style="margin:0 0 8px;font-size:1.02rem;color:var(--fg);">Hands-on VHDL &amp; FPGA Synthesis Workshop</h4>
-        <p style="font-size:0.86rem;color:var(--fg);opacity:0.88;line-height:1.5;">A weekend hands-on workshop on Xilinx Vivado workstation simulation and FPGA bitstream generation will be held in the VLSI Lab.</p>
-        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--glass-border);padding-top:8px;">
+        <h4 style="margin:0 0 8px;font-size:1rem;color:var(--fg);">Hands-on VHDL &amp; FPGA Synthesis</h4>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin:0;">Xilinx Vivado simulation and FPGA bitstream deployment workshop sessions open for 5th semester ETC students.</p>
+        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;">
           Issued by: <strong style="color:var(--fg);">Dr. Jayant Y. Hande</strong>
         </div>
       </div>
@@ -812,87 +603,112 @@ document.addEventListener("DOMContentLoaded", async function() {
   </div>
 </section>
 
-<!-- ================= FACILITIES SHOWCASE ================= -->
-<section class="section">
+<!-- ================= LABS & WORKSPACE LINKS ================= -->
+<section class="section" style="padding-block:1rem 3rem;">
   <div class="container">
-    <div class="center reveal">
-      <span class="kicker">// INFRASTRUCTURE</span>
-      <h2 class="section-title">Facilities That Feel Like <span class="glow-b">Industry</span></h2>
-      <p class="section-sub">Working laboratories equipped with modern testbenches, instruments, and software suites.</p>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem;">
+      <div>
+        <span class="kicker">// LABORATORIES &amp; TOOLS</span>
+        <h2 class="section-title" style="margin:0;">Department Infrastructure</h2>
+      </div>
+      <a href="facilities.html" class="btn btn-sm btn-ghost">All 14 Labs →</a>
     </div>
-    <br>
-    <div class="grid-3" data-stagger>
-      <a class="card" href="facilities.html" data-tilt>
+
+    <div class="grid-3">
+      <a class="card" href="facilities.html" style="text-decoration:none;color:inherit;">
         <div class="icon-chip y">μC</div>
-        <h3>Embedded Systems Lab</h3>
-        <p>ARM Cortex-M dev stations, ESP32 biometric nodes, logic analyzers, and digital storage oscilloscopes at every bench.</p>
+        <h3>Embedded &amp; IoT Lab</h3>
+        <p style="color:var(--muted);font-size:0.88rem;">ESP32 nodes, R307 optical biometrics, ARM Cortex-M kits, logic analyzers, and DSOs.</p>
       </a>
-      <a class="card" href="facilities.html" data-tilt>
+      <a class="card" href="facilities.html" style="text-decoration:none;color:inherit;">
         <div class="icon-chip">VLSI</div>
         <h3>VLSI &amp; VHDL Suite</h3>
-        <p>Xilinx Vivado workstations, FPGA boards, and CMOS layout tools for digital system prototyping.</p>
+        <p style="color:var(--muted);font-size:0.88rem;">Xilinx Vivado workstations and Artix/Spartan FPGA trainers for digital hardware design.</p>
       </a>
-      <a class="card" href="facilities.html" data-tilt>
-        <div class="icon-chip r">RF</div>
-        <h3>Communication Electronics Bay</h3>
-        <p>RF transmitters, spectrum analyzers, modulation kits, and microwave waveguide benches.</p>
+      <a class="card" href="simulator.html" style="text-decoration:none;color:inherit;">
+        <div class="icon-chip r">⚡</div>
+        <h3>Interactive Lab Tools</h3>
+        <p style="color:var(--muted);font-size:0.88rem;">Browser circuit simulator, PCB/resistor calculators, and 5th semester logic practice tools.</p>
       </a>
     </div>
   </div>
 </section>
 
 <script>
-// Interactive Electronics Hardware Tabs
-function switchHwTab(tab) {
-  ['biometric', 'vhdl', 'embedded', 'rf'].forEach(t => {
-    const el = document.getElementById(`hw-tab-${t}`);
-    const btn = document.getElementById(`btn-hw-${t}`);
-    if (el) el.style.display = (t === tab) ? 'block' : 'none';
-    if (btn) btn.className = 'btn btn-sm ' + (t === tab ? 'btn-primary' : 'btn-ghost');
-  });
-}
-
-// Supabase Notices & Cloud Status loader
-document.addEventListener("DOMContentLoaded", async function() {
-  if (!window.PBCOE) return;
-  await window.PBCOE.init();
-
-  const pill = document.getElementById("home-cloud-pill");
-  if (pill && window.PBCOE.getCloudState) {
-    const cs = window.PBCOE.getCloudState();
-    if (cs.status === "online") {
-      pill.className = "pill ok";
-      pill.innerText = "● CLOUD ONLINE";
-    } else if (cs.status === "offline") {
-      pill.className = "pill mid";
-      pill.innerText = "● LOCAL CACHE";
-    } else {
-      pill.className = "pill mid";
-      pill.innerText = "● READY";
-    }
+(function () {
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  try {
-    const notices = await window.PBCOE.getNotices();
-    const cont = document.getElementById("home-notices-container");
-    if (cont && notices && notices.length > 0) {
-      cont.innerHTML = notices.slice(0, 3).map(n => `
-        <div class="card reveal zoom" style="border-top:3px solid ${n.pinned ? 'var(--blue)' : 'var(--glass-border)'};">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="pill ${n.pinned ? 'ok' : 'mid'}" style="font-size:0.7rem;">${n.category || 'NOTICE'}</span>
-            <small style="color:var(--muted);font-size:0.72rem;">${new Date(n.created_at).toLocaleDateString()}</small>
-          </div>
-          <h4 style="margin:0 0 8px;font-size:1.02rem;color:var(--fg);">${n.title}</h4>
-          <p style="font-size:0.86rem;color:var(--fg);opacity:0.88;line-height:1.5;">${n.content}</p>
-          <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--glass-border);padding-top:8px;">
-            Issued by: <strong style="color:var(--fg);">${n.author || 'PBCOE ETC Office'}</strong>
-          </div>
-        </div>
-      `).join("");
+  document.addEventListener("DOMContentLoaded", async function () {
+    const pill = document.getElementById("home-cloud-pill");
+    const statusChip = document.getElementById("home-hero-status-chip");
+    const cohortEl = document.getElementById("home-cohort-count");
+    const enrolledEl = document.getElementById("home-enrolled-count");
+
+    if (!window.PBCOE) {
+      if (pill) { pill.className = "pill mid"; pill.textContent = "● STANDBY"; }
+      if (enrolledEl) enrolledEl.textContent = "—";
+      return;
     }
-  } catch (e) {}
-});
-</script></main>
+
+    try {
+      await window.PBCOE.init();
+    } catch (e) {}
+
+    // Update live cloud status safely
+    if (window.PBCOE.getCloudState) {
+      const cs = window.PBCOE.getCloudState();
+      const online = cs.status === "online";
+      if (pill) {
+        pill.className = online ? "pill ok" : "pill mid";
+        pill.textContent = online ? "● CLOUD ONLINE" : "● LOCAL CACHE";
+      }
+      if (statusChip) {
+        statusChip.className = online ? "chip" : "chip warn";
+        statusChip.innerHTML = online ? "<i></i>CLOUD ONLINE" : "<i></i>LOCAL CACHE MODE";
+      }
+    }
+
+    // Update accurate cohort & enrolled fingerprint metrics
+    if (window.PBCOE.getStudents) {
+      const roster = window.PBCOE.getStudents() || [];
+      const enrolledCount = roster.filter(s => s && s.enrolled).length;
+      if (cohortEl) cohortEl.textContent = `${roster.length} Students`;
+      if (enrolledEl) enrolledEl.textContent = `${enrolledCount} / ${roster.length}`;
+    }
+
+    // Load live department notices from Supabase safely
+    try {
+      const notices = await window.PBCOE.getNotices();
+      const cont = document.getElementById("home-notices-container");
+      if (cont && Array.isArray(notices) && notices.length > 0) {
+        cont.innerHTML = notices.slice(0, 3).map(n => {
+          const dt = n.created_at ? new Date(n.created_at).toLocaleDateString() : "Recent";
+          return `
+            <div class="card" style="border-top:3px solid ${n.pinned ? "var(--blue)" : "var(--glass-border)"};">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="pill ${n.pinned ? "ok" : "mid"}" style="font-size:0.7rem;">${esc(n.category || "NOTICE")}</span>
+                <small style="color:var(--muted);font-size:0.72rem;">${esc(dt)}</small>
+              </div>
+              <h4 style="margin:0 0 8px;font-size:1rem;color:var(--fg);">${esc(n.title)}</h4>
+              <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin:0;">${esc(n.content)}</p>
+              <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;">
+                Issued by: <strong style="color:var(--fg);">${esc(n.author || "PBCOE ETC Office")}</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    } catch (e) {}
+  });
+})();
+</script>
+</main>
 
 <footer>
   <div class="container footer-grid">
