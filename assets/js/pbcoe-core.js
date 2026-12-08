@@ -334,6 +334,45 @@ window.PBCOE = (function () {
     } catch(e) {}
   }
 
+  const _lastOrphanPurgeAt = {};
+
+  async function _autoPurgeOrphanScan(scanRow, fid) {
+    const now = Date.now();
+    // Throttle DELETE queue per slot to avoid spamming ESP32 command table
+    if (!_lastOrphanPurgeAt[fid] || (now - _lastOrphanPurgeAt[fid] > 20000)) {
+      _lastOrphanPurgeAt[fid] = now;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands`, {
+          method: "POST",
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify({
+            command: "DELETE",
+            target_id: fid,
+            student_name: scanRow.student_name || `Orphan Slot #${fid}`,
+            roll_no: scanRow.prn || "N/A",
+            status: "PENDING"
+          })
+        });
+      } catch (e) {}
+    }
+
+    if (scanRow && scanRow.id) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?id=eq.${scanRow.id}`, {
+          method: "PATCH",
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify({
+            fingerprint_id: 0,
+            prn: "N/A",
+            student_name: "Unregistered Student",
+            status: "Unregistered",
+            confidence: 0
+          })
+        });
+      } catch (e) {}
+    }
+  }
+
   // Poll Attendance Logs from Supabase PostgREST
   async function pollAttendanceFromSupabase(onUpdate) {
     try {
@@ -346,19 +385,42 @@ window.PBCOE = (function () {
 
         if (attendanceLogs.length > 0) {
           const latest = attendanceLogs[0];
-          if (latest.id > lastKnownScanId && lastKnownScanId !== 0) {
-            const matched = students.find(s => s.prn === latest.prn || s.id === latest.fingerprint_id);
-            const photo = matched ? matched.image : "assets/images/students/default.jpg";
-            showToast(latest.student_name || "Student", `PRN: ${latest.prn || 'N/A'} · Status: ${latest.status}`, photo, latest.status);
+          const fid = parseInt(latest.fingerprint_id, 10) || 0;
+          const isNewLiveScan = latest.id > lastKnownScanId && lastKnownScanId !== 0;
 
-            // Notify logged in student if it's their scan
-            if (currentUser && currentUser.role === "student" && matched && matched.prn === currentUser.data.prn) {
-              const attPct = matched.attendance_percentage || 90;
-              triggerWebNotification(
-                "PBCOE Biometric Verification ✓",
-                `Check-in Verified: You are marked ${latest.status} at ${new Date().toLocaleTimeString()} · Monthly Attendance: ${attPct}%`,
-                photo
-              );
+          if (isNewLiveScan) {
+            const ageMs = latest.created_at ? (Date.now() - new Date(latest.created_at).getTime()) : 0;
+            const enrolledOwner = fid >= 1
+              ? students.find(s => s.enrolled && (s.fingerprint_id === fid || (!s.fingerprint_id && s.id === fid)))
+              : null;
+
+            // Self-heal: if hardware matched a deleted/unenrolled slot (<3 min old), erase it on ESP32 & convert row to Unregistered
+            if (fid >= 1 && !enrolledOwner && latest.status !== "Unregistered" && ageMs >= 0 && ageMs < 180000) {
+              await _autoPurgeOrphanScan(latest, fid);
+              latest.fingerprint_id = 0;
+              latest.prn = "N/A";
+              latest.student_name = "Unregistered Student";
+              latest.status = "Unregistered";
+              latest.confidence = 0;
+              showToast(`Deleted Slot #${fid} Purged`, "Stale hardware template detected & queued for erasure — scan converted to Unregistered.", "", "Unregistered");
+            } else {
+              const matched = enrolledOwner || students.find(s => s.enrolled && s.prn === latest.prn);
+              const photo = matched ? matched.image : "assets/images/students/default.jpg";
+              const toastName = (latest.status === "Unregistered" || !matched) ? "Unregistered Fingerprint" : (matched.name || latest.student_name);
+              const toastSub = (latest.status === "Unregistered" || !matched)
+                ? "Optical scan not enrolled — click Assign Candidate in dashboard"
+                : `PRN: ${matched.prn} · Status: ${latest.status}`;
+              showToast(toastName, toastSub, photo, latest.status);
+
+              // Notify logged in student if it's their scan
+              if (currentUser && currentUser.role === "student" && matched && matched.prn === currentUser.data.prn) {
+                const attPct = matched.attendance_percentage || 90;
+                triggerWebNotification(
+                  "PBCOE Biometric Verification ✓",
+                  `Check-in Verified: You are marked ${latest.status} at ${new Date().toLocaleTimeString()} · Monthly Attendance: ${attPct}%`,
+                  photo
+                );
+              }
             }
           }
           lastKnownScanId = latest.id;
@@ -750,6 +812,66 @@ window.PBCOE = (function () {
       return { success: false, commandId: null, message: `Cloud queue rejected SYNC_FLASH (HTTP ${res.status}).` };
     } catch (e) {
       return { success: false, commandId: null, message: "Unable to reach Supabase cloud queue." };
+    }
+  }
+
+  // Send direct hardware DELETE command for a specific R307 slot (works on all firmware versions)
+  async function purgeHardwareSlot(slotId, logIdToReset) {
+    const slotNum = parseInt(slotId, 10);
+    if (isNaN(slotNum) || slotNum < 1 || slotNum > 127) {
+      return { success: false, message: "Invalid flash slot ID (must be 1–127)." };
+    }
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands`, {
+        method: "POST",
+        headers: getSupabaseHeaders({ "Prefer": "return=representation" }),
+        body: JSON.stringify({
+          command: "DELETE",
+          target_id: slotNum,
+          student_name: `Orphan Slot #${slotNum}`,
+          roll_no: "PURGE",
+          status: "PENDING"
+        })
+      });
+
+      if (logIdToReset) {
+        await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?id=eq.${logIdToReset}`, {
+          method: "PATCH",
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify({
+            fingerprint_id: 0,
+            prn: "N/A",
+            student_name: "Unregistered Student",
+            status: "Unregistered",
+            confidence: 0
+          })
+        });
+      }
+
+      if (res.ok) {
+        const recs = await res.json();
+        const cmdId = Array.isArray(recs) && recs[0] ? recs[0].id : null;
+        return { success: true, commandId: cmdId, message: `Hardware purge dispatched for Slot #${slotNum}.` };
+      }
+      return { success: false, commandId: null, message: `Cloud queue rejected DELETE (HTTP ${res.status}).` };
+    } catch (e) {
+      return { success: false, commandId: null, message: "Network error dispatching purge command." };
+    }
+  }
+
+  // Clear old/test attendance logs from Supabase + local cache
+  async function clearAttendanceLogs() {
+    safeStorageRemove("pbcoe_lecture_attendance");
+    attendanceLogs = [];
+    lastKnownScanId = 0;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?id=gt.0`, {
+        method: "DELETE",
+        headers: getSupabaseHeaders()
+      });
+      return { success: res.ok, cloudCleared: res.ok };
+    } catch (e) {
+      return { success: false, cloudCleared: false, message: e.message };
     }
   }
 
@@ -1154,6 +1276,8 @@ window.PBCOE = (function () {
     playChime: playNotificationChime,
     triggerCloudEnrollment: triggerCloudEnrollment,
     triggerCloudSyncFlash: triggerCloudSyncFlash,
+    purgeHardwareSlot: purgeHardwareSlot,
+    clearAttendanceLogs: clearAttendanceLogs,
     getBiometricCommandStatus: getBiometricCommandStatus,
     markStudentEnrolled: markStudentEnrolled,
     removeStudentFingerprint: removeStudentFingerprint,

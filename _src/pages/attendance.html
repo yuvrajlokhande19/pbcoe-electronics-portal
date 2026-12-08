@@ -123,7 +123,8 @@
             <h3 style="margin:0;">Real-Time Biometric Stream</h3>
             <p style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Live incoming optical scan verifications from cloud queue (1 per lecture)</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-ghost" onclick="clearOldFeedLogs()" style="font-size:0.75rem;padding:3px 8px;color:#fca5a5;border-color:rgba(239,68,68,0.3);" title="Clear old biometric feed entries from cloud log">🗑️ Clear Old Logs</button>
             <button class="btn btn-sm btn-ghost" onclick="clearLocalAttendanceForTesting()" style="font-size:0.75rem;padding:3px 8px;" title="Reset daily lecture attendance cache for simulation testing">Reset Test Scans 🔄</button>
             <span class="mono" style="font-size:.8rem;color:#22c55e;">● CLOUD LISTENING</span>
           </div>
@@ -617,6 +618,28 @@ function clearLocalAttendanceForTesting() {
     fb.style.color = "#38bdf8";
     fb.style.border = "1px solid rgba(56,189,248,0.3)";
     fb.innerHTML = `🔄 <strong>Daily Lecture Test Cache Cleared:</strong> All 7 hourly slots are now open for new test check-ins.`;
+  }
+}
+
+async function clearOldFeedLogs() {
+  const ok = confirm("Clear all previous biometric scan logs from the Real-Time Stream?\n\nNote: Enrolled student registrations are NOT affected — only the old scan feed history is cleared.");
+  if (!ok) return;
+  const res = await window.PBCOE.clearAttendanceLogs();
+  refreshData();
+  if (window.PBCOE.showToast) {
+    window.PBCOE.showToast("Feed Cleared", res && res.cloudCleared ? "Old attendance logs removed from Supabase cloud" : "Local scan cache cleared", "", "Scanned");
+  }
+}
+
+async function purgeOrphanSlotFromFeed(slotId, logId) {
+  const res = await window.PBCOE.purgeHardwareSlot(slotId, logId);
+  if (res && res.success) {
+    if (window.PBCOE.showToast) {
+      window.PBCOE.showToast(`Purge Sent (Slot #${slotId})`, "ESP32 will erase stale flash slot & log was reset to Unregistered", "", "Unregistered");
+    }
+    refreshData();
+  } else {
+    alert((res && res.message) || "Failed to dispatch purge command.");
   }
 }
 
@@ -1388,17 +1411,27 @@ function renderLogsTable(records, cloudState) {
   const totalScansEl = document.getElementById("stat-total-scans");
   if (totalScansEl) totalScansEl.innerText = Array.isArray(records) ? records.length : 0;
 
-  // Check if latest scan is unregistered
+  // Check if latest scan is unregistered or from a deleted/orphan sensor slot
   const alertEl = document.getElementById("unrecognized-scan-alert");
   if (records && records.length > 0) {
     const latest = records[0];
-    const isUnreg = (latest.status === "Unregistered" || latest.fingerprint_id === 0 || latest.prn === "N/A");
-    if (isUnreg && alertEl && alertEl.dataset.dismissed !== "true") {
+    const latestFid = parseInt(latest.fingerprint_id, 10) || 0;
+    const latestOwner = latestFid > 0
+      ? fullRoster.find(s => s.enrolled && (s.fingerprint_id === latestFid || (!s.fingerprint_id && s.id === latestFid)))
+      : null;
+    const isUnreg = (latest.status === "Unregistered" || latestFid === 0 || latest.prn === "N/A");
+    const isOrphanLatest = (!isUnreg && latestFid > 0 && !latestOwner);
+
+    if ((isUnreg || isOrphanLatest) && alertEl && alertEl.dataset.dismissed !== "true") {
       alertEl.style.display = "flex";
       const meta = document.getElementById("unrecognized-alert-meta");
       const timeStr = latest.created_at ? new Date(latest.created_at).toLocaleTimeString() : new Date().toLocaleTimeString();
-      if (meta) meta.innerText = `Scan detected on R307 optical sensor at ${timeStr}. Not bound to any student profile yet.`;
-    } else if (!isUnreg && alertEl && alertEl.dataset.userOpened !== "true") {
+      if (meta) {
+        meta.innerText = isOrphanLatest
+          ? `Sensor matched deleted/unenrolled Slot #${latestFid} (${latest.student_name || "Old Student"}) at ${timeStr}. Purge stale slot or assign this finger to a candidate.`
+          : `Scan detected on R307 optical sensor at ${timeStr}. Not bound to any enrolled candidate yet.`;
+      }
+    } else if (!isUnreg && !isOrphanLatest && alertEl && alertEl.dataset.userOpened !== "true") {
       alertEl.style.display = "none";
     }
   }
@@ -1410,16 +1443,28 @@ function renderLogsTable(records, cloudState) {
 
   tbody.innerHTML = records.map(r => {
     const prn = r.prn || r.roll || "";
-    const fid = (r.fingerprint_id != null) ? r.fingerprint_id : r.fingerID;
+    const fid = parseInt((r.fingerprint_id != null) ? r.fingerprint_id : r.fingerID, 10) || 0;
     const isUnregistered = (r.status === "Unregistered" || fid === 0 || prn === "N/A");
-    const student = (!isUnregistered && prn && prn !== "N/A" ? window.PBCOE.getStudentByPrn(prn) : null) || 
-                    (!isUnregistered && fid > 0 ? fullRoster.find(s => (s.fingerprint_id && s.fingerprint_id === fid) || s.id === fid) : null);
-    const photo = (student && student.image) ? student.image : "assets/images/students/default.jpg";
-    const name = isUnregistered 
-      ? "Unregistered Fingerprint" 
-      : ((student && student.name) || (r.student_name && r.student_name !== "Unregistered Student" ? r.student_name : null) || (fid > 0 ? "Candidate #" + fid : "Student"));
-    const isMatch = (r.status === "Present" || r.status === "OK");
-    const monthAtt = student ? (student.attendance_percentage || 88) : 88;
+
+    // Match strictly against CURRENTLY ENROLLED students first so deleted students never masquerade as Present
+    const enrolledStudent = (!isUnregistered && fid > 0
+      ? fullRoster.find(s => s.enrolled && (s.fingerprint_id === fid || (!s.fingerprint_id && s.id === fid)))
+      : null) || (!isUnregistered && prn && prn !== "N/A"
+      ? fullRoster.find(s => s.enrolled && s.prn === prn)
+      : null);
+
+    const anyStudent = enrolledStudent || (!isUnregistered && prn && prn !== "N/A" ? window.PBCOE.getStudentByPrn(prn) : null);
+    const isOrphanSlot = (!isUnregistered && !enrolledStudent && fid > 0);
+    const student = enrolledStudent || anyStudent;
+
+    const photo = (!isUnregistered && !isOrphanSlot && student && student.image) ? student.image : "assets/images/students/default.jpg";
+    const name = isUnregistered
+      ? "Unregistered Fingerprint"
+      : isOrphanSlot
+        ? `Stale Sensor Slot #${fid} (Not Enrolled)`
+        : ((enrolledStudent && enrolledStudent.name) || (r.student_name && r.student_name !== "Unregistered Student" ? r.student_name : null) || (fid > 0 ? "Candidate #" + fid : "Student"));
+    const isMatch = (!isOrphanSlot && (r.status === "Present" || r.status === "OK"));
+    const monthAtt = (!isUnregistered && !isOrphanSlot && student) ? (student.attendance_percentage || 88) : 0;
     const timeVal = r.created_at || r.timestamp;
     const dateStr = timeVal ? new Date(timeVal).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : new Date().toLocaleTimeString();
     const lectureTitle = r.lecture_title || (r.lecture_slot ? `Slot #${r.lecture_slot} Lecture` : "ET501T Embedded Systems");
@@ -1428,20 +1473,28 @@ function renderLogsTable(records, cloudState) {
     return `
       <tr>
         <td>
-          <img src="${photo}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1.5px solid ${isMatch ? '#22c55e' : (isUnregistered ? '#ef4444' : '#f59e0b')};" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1e293b&color=38bdf8'">
+          <img src="${photo}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1.5px solid ${isMatch ? '#22c55e' : ((isUnregistered || isOrphanSlot) ? '#ef4444' : '#f59e0b')};" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1e293b&color=38bdf8'">
         </td>
         <td>
           <strong style="color:var(--fg);font-size:0.92rem;">${name}</strong>
-          ${student ? `<div style="font-size:0.75rem;color:var(--muted);">${student.branch}</div>` : (isUnregistered ? `<div style="font-size:0.72rem;color:#f87171;">Prism scan not recognized in flash</div>` : '')}
-          ${isUnregistered ? `
-            <div style="margin-top:6px;">
-              <button class="btn btn-sm btn-primary" style="padding:3px 9px;font-size:0.75rem;background:#ef4444;border-color:#ef4444;border-radius:6px;box-shadow:0 0 10px rgba(239,68,68,0.35);" onclick="openClaimFingerprintDialog('${r.id}')">
-                ➕ Assign to Student 🪪
-              </button>
-            </div>
-          ` : ''}
+          ${isOrphanSlot
+            ? `<div style="font-size:0.72rem;color:#fca5a5;">Old flash entry (${r.student_name || prn || 'Deleted'}) still in R307 flash</div>
+               <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                 <button class="btn btn-sm" style="padding:3px 9px;font-size:0.73rem;background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);border-radius:6px;cursor:pointer;" onclick="purgeOrphanSlotFromFeed(${fid}, '${r.id}')">
+                   🧹 Purge Slot #${fid} from Sensor
+                 </button>
+                 <button class="btn btn-sm btn-primary" style="padding:3px 9px;font-size:0.73rem;background:#ef4444;border-color:#ef4444;border-radius:6px;" onclick="openClaimFingerprintDialog('${r.id}')">
+                   ➕ Assign to Candidate
+                 </button>
+               </div>`
+            : (enrolledStudent ? `<div style="font-size:0.75rem;color:var(--muted);">${enrolledStudent.branch}</div>` : (isUnregistered ? `<div style="font-size:0.72rem;color:#f87171;">Prism scan not recognized in flash</div>
+               <div style="margin-top:6px;">
+                 <button class="btn btn-sm btn-primary" style="padding:3px 9px;font-size:0.75rem;background:#ef4444;border-color:#ef4444;border-radius:6px;box-shadow:0 0 10px rgba(239,68,68,0.35);" onclick="openClaimFingerprintDialog('${r.id}')">
+                   ➕ Assign to Student 🪪
+                 </button>
+               </div>` : ''))}
         </td>
-        <td class="mono">${isUnregistered ? '<span style="color:#f87171;">Unregistered</span>' : (prn || (student ? student.prn : 'N/A'))}</td>
+        <td class="mono">${(isUnregistered || isOrphanSlot) ? '<span style="color:#f87171;">Unenrolled</span>' : (prn || (student ? student.prn : 'N/A'))}</td>
         <td>
           <span class="pill ok" style="font-size:0.72rem;padding:2px 8px;font-weight:600;">
             ${slotBadge} · ${lectureTitle.split(' ')[0]}
@@ -1450,14 +1503,14 @@ function renderLogsTable(records, cloudState) {
         </td>
         <td>
           <div style="display:flex;align-items:center;gap:6px;">
-            <strong style="color:${monthAtt >= 75 ? '#22c55e' : '#f87171'};font-size:0.95rem;">${isUnregistered ? '0' : monthAtt}%</strong>
-            <span class="pill ${monthAtt >= 75 && !isUnregistered ? 'ok' : 'bad'}" style="font-size:0.65rem;padding:1px 6px;">
-              ${monthAtt >= 75 && !isUnregistered ? 'Eligible' : 'Shortage'}
+            <strong style="color:${monthAtt >= 75 && !isUnregistered && !isOrphanSlot ? '#22c55e' : '#f87171'};font-size:0.95rem;">${(isUnregistered || isOrphanSlot) ? '0' : monthAtt}%</strong>
+            <span class="pill ${monthAtt >= 75 && !isUnregistered && !isOrphanSlot ? 'ok' : 'bad'}" style="font-size:0.65rem;padding:1px 6px;">
+              ${monthAtt >= 75 && !isUnregistered && !isOrphanSlot ? 'Eligible' : 'Shortage'}
             </span>
           </div>
         </td>
         <td>
-          <span class="pill ${isMatch ? 'ok' : (isUnregistered ? 'bad' : 'mid')}">${isMatch ? '✅ Present' : (r.status || 'Scanned')}</span>
+          <span class="pill ${isMatch ? 'ok' : ((isUnregistered || isOrphanSlot) ? 'bad' : 'mid')}">${isMatch ? '✅ Present' : (isOrphanSlot ? `⚠️ Stale Slot #${fid}` : (r.status || 'Scanned'))}</span>
         </td>
         <td class="mono" style="font-size:.8rem;color:var(--muted);">${dateStr}</td>
       </tr>

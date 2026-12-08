@@ -513,9 +513,9 @@ void processEnrollment() {
       Serial.println(">> [ENROLL] Image 1 captured! Converting to template...");
       p = finger.image2Tz(1);
       if (p == FINGERPRINT_OK) {
-        // Check if this physical finger already exists in any R307 slot
+        // Check if this physical finger already exists in a DIFFERENT R307 slot
         uint8_t dupRes = finger.fingerSearch();
-        if (dupRes == FINGERPRINT_OK && finger.fingerID >= 1 && finger.fingerID <= 127) {
+        if (dupRes == FINGERPRINT_OK && finger.fingerID >= 1 && finger.fingerID <= 127 && finger.fingerID != enrollTargetID) {
           int existingSlot = finger.fingerID;
           String oldName, oldRoll;
           getStudentInfo(existingSlot, oldName, oldRoll);
