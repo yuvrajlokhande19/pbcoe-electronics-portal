@@ -18,57 +18,87 @@
   </div>
 </div>
 
-<!-- ================= HERO WITH INTERACTIVE WEBGL / CANVAS PARTICLES ================= -->
-<section class="hero circuit-bg" style="position:relative;overflow:hidden;">
-  <!-- Interactive Background Canvas (Electronics Constellation & Signal Lines) -->
-  <canvas id="hero-circuit-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:all;opacity:0.85;"></canvas>
+<!-- ================= CLEAN PROFESSIONAL HERO SECTION ================= -->
+<section class="hero circuit-bg" style="position:relative;overflow:hidden;padding:3rem 0 3.5rem;">
+  <div class="blob blue" style="width:380px;height:380px;top:-120px;right:-80px;z-index:1;pointer-events:none;"></div>
+  <div class="blob yellow" style="width:280px;height:280px;bottom:-100px;left:-60px;z-index:1;pointer-events:none;"></div>
 
-  <div class="blob blue" style="width:420px;height:420px;top:-120px;right:-80px;z-index:1;pointer-events:none;"></div>
-  <div class="blob yellow" style="width:320px;height:320px;bottom:-100px;left:-60px;z-index:1;pointer-events:none;"></div>
-
-  <div class="container hero-grid" style="align-items:center;position:relative;z-index:2;">
+  <div class="container hero-grid" style="align-items:center;position:relative;z-index:2;gap:2.5rem;">
     <div class="hero-copy">
       <div class="crumb reveal" style="--d:.02s;margin-bottom:0.75rem;">
-        <span style="color:var(--blue);font-weight:700;">DTE: EN 4177</span> // ESTABLISHED 2007 // DEPT ESTD 2008 // INTAKE: 60
+        <span style="color:var(--blue);font-weight:700;">DEPT. OF ELECTRONICS &amp; TELECOMMUNICATION</span> · DTE EN 4177 · ESTD 2008
       </div>
-      <h1 class="reveal" style="--d:.08s;font-size:clamp(1.9rem,3.8vw,3.1rem);line-height:1.15;margin-bottom:1rem;">
+      <h1 class="reveal" style="--d:.08s;font-size:clamp(2rem,3.8vw,3.15rem);line-height:1.15;margin-bottom:1rem;">
         Where Circuits Become <br><span class="grad">Careers.</span>
       </h1>
-      <p class="lead reveal" style="--d:.16s;font-size:1.02rem;color:var(--muted);line-height:1.6;margin-bottom:1.5rem;">
-        Official Electronics &amp; Telecommunication (ETC) Engineering Portal of Priyadarshini Bhagwati College of Engineering, Nagpur. Simulate hardware circuits, master ARM embedded architectures and VHDL digital design, explore biometric telemetry, and prepare for global electronics innovation under NEP 2020.
+      <p class="lead reveal" style="--d:.16s;font-size:1.02rem;color:var(--muted);line-height:1.65;margin-bottom:1.6rem;">
+        Official academic, laboratory, and biometric attendance portal for the Department of Electronics &amp; Telecommunication Engineering, Priyadarshini Bhagwati College of Engineering, Nagpur.
       </p>
-      
+
       <div class="hero-cta reveal" style="--d:.24s;display:flex;gap:12px;flex-wrap:wrap;">
-        <a href="simulator.html" class="btn btn-primary" style="box-shadow:0 0 20px rgba(56,189,248,0.4);">⚡ Launch Circuit Lab</a>
-        <a href="attendance.html" class="btn btn-ghost">🪪 Biometric Station</a>
-        <a href="games.html" class="btn btn-accent">🎮 Play Logic Arcade</a>
-        <a href="student-portal.html" class="btn btn-ghost">🎓 Student Portal →</a>
+        <a href="attendance.html" class="btn btn-primary">🪪 Biometric Attendance</a>
+        <a href="student-portal.html" class="btn btn-ghost">🎓 Student Portal</a>
+        <a href="simulator.html" class="btn btn-ghost">⚡ Circuit Lab</a>
       </div>
 
-      <div class="hero-badges reveal" style="--d:.32s;margin-top:1.6rem;">
-        <span class="chip"><i></i>R307 IOT NODE ONLINE</span>
-        <span class="chip warn"><i></i>NEP 2020 5TH SEM</span>
-        <span class="chip crit"><i></i>NAAC GRADE 'A+'</span>
-        <span class="chip" style="border-color:rgba(168,85,247,0.4);"><i style="background:#a855f7;box-shadow:0 0 8px #a855f7;"></i>INTERACTIVE TELEMETRY</span>
+      <div class="hero-badges reveal" style="--d:.32s;margin-top:1.5rem;">
+        <span class="chip"><i></i>R307 BIOMETRIC SYSTEM</span>
+        <span class="chip warn"><i></i>B.TECH 5TH SEM · NEP 2020</span>
+        <span class="chip"><i></i>NAAC GRADE 'A+'</span>
       </div>
     </div>
 
-    <!-- Interactive 3D Multilayer PCB Hardware Stage (ESP32 + R307 Biometric Core) -->
-    <div class="pcb-3d-stage reveal zoom" style="--d:.2s;">
-      <div class="pcb-3d-viewport">
-        <canvas id="pcb-3d-canvas" width="500" height="400" title="Interactive 3D PCB Board: Drag to rotate, click to pulse signal!"></canvas>
+    <!-- Clean Institutional Quick-Access Card (Replaces 3D ESP Stage) -->
+    <div class="card reveal zoom" style="--d:.18s;padding:24px;border-radius:18px;border:1px solid var(--glass-border);background:var(--glass-strong);box-shadow:var(--shadow);">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+        <div>
+          <span style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;color:var(--blue);text-transform:uppercase;">Department Portal Access</span>
+          <h3 style="margin:2px 0 0;font-size:1.15rem;color:var(--fg);">ETC Academic Hub · Session 2026</h3>
+        </div>
+        <span class="pill ok" id="home-cloud-pill" style="font-size:0.7rem;">● ONLINE</span>
       </div>
 
-      <!-- Live 3D PCB Telemetry Badges (Adaptive Theme-Aware) -->
-      <div class="pcb-3d-hud">
-        <div class="pcb-chip-badge"><span style="color:#22c55e;">●</span> ESP32-WROOM · 240MHz</div>
-        <div class="pcb-chip-badge"><span style="color:#38bdf8;">●</span> R307 FTIR Prism Sensor</div>
-        <div class="pcb-chip-badge"><span style="color:#f59e0b;">●</span> UART TTL 57600</div>
-        <div class="pcb-chip-badge"><span style="color:#a855f7;">●</span> Drag to 3D Inspect 🔄</div>
+      <div style="display:grid;gap:10px;margin-bottom:16px;">
+        <a href="attendance.html" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px solid var(--border);text-decoration:none;color:var(--fg);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.25rem;">🪪</span>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">Biometric Attendance Station</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Live scan stream, enrollment &amp; hourly slots</div>
+            </div>
+          </div>
+          <span style="color:var(--blue);font-weight:700;">→</span>
+        </a>
+
+        <a href="student-portal.html" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px solid var(--border);text-decoration:none;color:var(--fg);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.25rem;">🎓</span>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">Student Portal</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Attendance record, timetable &amp; documents</div>
+            </div>
+          </div>
+          <span style="color:var(--blue);font-weight:700;">→</span>
+        </a>
+
+        <a href="faculty-portal.html" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg-2);border:1px solid var(--border);text-decoration:none;color:var(--fg);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.25rem;">🛡️</span>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">Faculty &amp; Admin Console</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Cohort management, notices &amp; timetable</div>
+            </div>
+          </div>
+          <span style="color:var(--blue);font-weight:700;">→</span>
+        </a>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);">
+        <span>HOD: <strong style="color:var(--fg);">Dr. Pravin B. Pokle</strong></span>
+        <span>Cohort: <strong style="color:var(--fg);">65 Students</strong></span>
       </div>
     </div>
   </div>
-  <div class="scroll-hint"><span class="mouse"></span>SCROLL</div>
 </section>
 
 <!-- ================= TICKER ================= -->
@@ -495,238 +525,26 @@ function switchHwTab(tab) {
   });
 }
 
-// Advanced High-Vibe Electronics PCB Circuit & Signal Telemetry Canvas Engine
-(function initElectronicsCircuitVibe() {
-  const canvas = document.getElementById("hero-circuit-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  let width, height;
-  let traces = [];
-  let vias = [];
-  let pulses = [];
-  let mouse = { x: null, y: null, active: false };
-
-  const COMPONENT_CHIPS = [
-    { label: "ESP32-WROOM", w: 74, h: 44, pins: 18 },
-    { label: "R307-FTIR", w: 64, h: 36, pins: 8 },
-    { label: "STM32F4-ARM", w: 70, h: 70, pins: 24 },
-    { label: "CYCLONE-IV", w: 76, h: 76, pins: 28 },
-    { label: "MAX3232-TTL", w: 56, h: 32, pins: 10 }
-  ];
-
-  function resize() {
-    width = canvas.width = canvas.offsetWidth;
-    height = canvas.height = canvas.offsetHeight;
-    generatePCBNetwork();
-  }
-
-  function generatePCBNetwork() {
-    traces = [];
-    vias = [];
-    pulses = [];
-
-    // Grid spacing
-    const gridSize = 42;
-    const cols = Math.floor(width / gridSize);
-    const rows = Math.floor(height / gridSize);
-
-    // Generate Vias (SMD via connection points)
-    const numVias = Math.min(Math.floor((width * height) / 14000), 55);
-    for (let i = 0; i < numVias; i++) {
-      const gx = Math.floor(Math.random() * (cols - 4) + 2) * gridSize;
-      const gy = Math.floor(Math.random() * (rows - 4) + 2) * gridSize;
-      vias.push({
-        x: gx,
-        y: gy,
-        r: 3.5,
-        type: Math.random() > 0.6 ? "smd_pad" : "via_hole",
-        label: i % 4 === 0 ? ["TX0", "RX0", "SDA", "SCL", "CLK", "3V3", "GND", "GPIO2"][i % 8] : ""
-      });
-    }
-
-    // Connect vias with real 90° and 45° PCB copper traces
-    for (let i = 0; i < vias.length; i++) {
-      const v1 = vias[i];
-      // Find nearest 2 neighbors
-      const neighbors = vias
-        .filter((_, idx) => idx !== i)
-        .map(v2 => ({ v2, dist: Math.hypot(v2.x - v1.x, v2.y - v1.y) }))
-        .sort((a, b) => a.dist - b.dist)
-        .slice(0, 2);
-
-      neighbors.forEach(({ v2, dist }) => {
-        if (dist < 240) {
-          // Create orthogonal / 45° route
-          const midX = v1.x + (v2.x - v1.x) * 0.5;
-          const points = [
-            { x: v1.x, y: v1.y },
-            { x: midX, y: v1.y },
-            { x: v2.x, y: v2.y }
-          ];
-          traces.push({
-            points,
-            color: Math.random() > 0.4 ? "rgba(56, 189, 248, 0.22)" : "rgba(250, 204, 21, 0.2)",
-            width: Math.random() > 0.7 ? 1.6 : 1.0,
-            activePulse: Math.random()
-          });
-
-          // Add a signal electron packet
-          pulses.push({
-            points,
-            progress: Math.random(),
-            speed: 0.003 + Math.random() * 0.005,
-            color: Math.random() > 0.5 ? "#38bdf8" : "#facc15"
-          });
-        }
-      });
-    }
-  }
-
-  window.addEventListener("resize", resize);
-  canvas.addEventListener("mousemove", e => {
-    const rect = canvas.getBoundingClientRect();
-    mouse.x = e.clientX - rect.left;
-    mouse.y = e.clientY - rect.top;
-    mouse.active = true;
-  });
-  canvas.addEventListener("mouseleave", () => {
-    mouse.active = false;
-  });
-
-  // Click generates high-frequency digital signal arc
-  canvas.addEventListener("click", e => {
-    const rect = canvas.getBoundingClientRect();
-    const cx = e.clientX - rect.left;
-    const cy = e.clientY - rect.top;
-    for (let i = 0; i < 4; i++) {
-      pulses.push({
-        points: [
-          { x: cx, y: cy },
-          { x: cx + (Math.random() - 0.5) * 200, y: cy + (Math.random() - 0.5) * 200 }
-        ],
-        progress: 0,
-        speed: 0.02 + Math.random() * 0.02,
-        color: "#22c55e"
-      });
-    }
-  });
-
-  resize();
-
-  function draw() {
-    ctx.clearRect(0, 0, width, height);
-
-    // 1. Draw Subtle PCB Grid Coordinate System
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.035)";
-    ctx.lineWidth = 1;
-    const step = 42;
-    for (let x = 0; x < width; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < height; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
-
-    // 2. Draw Copper PCB Traces
-    traces.forEach(t => {
-      ctx.strokeStyle = t.color;
-      ctx.lineWidth = t.width;
-      ctx.beginPath();
-      ctx.moveTo(t.points[0].x, t.points[0].y);
-      for (let p = 1; p < t.points.length; p++) {
-        ctx.lineTo(t.points[p].x, t.points[p].y);
-      }
-      ctx.stroke();
-    });
-
-    // 3. Draw Traveling Electric Current Packets
-    pulses.forEach(p => {
-      p.progress += p.speed;
-      if (p.progress >= 1) p.progress = 0;
-
-      // Linear interpolation along trace points
-      const p1 = p.points[0];
-      const p2 = p.points[p.points.length - 1];
-      const cx = p1.x + (p2.x - p1.x) * p.progress;
-      const cy = p1.y + (p2.y - p1.y) * p.progress;
-
-      // Glowing electron head
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = p.color;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Reset shadow for next drawings
-      ctx.shadowBlur = 0;
-    });
-
-    // 4. Draw Via Holes and Component Pads
-    vias.forEach(v => {
-      // Outer copper ring
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Inner drill hole
-      ctx.fillStyle = "rgba(11, 15, 25, 0.9)";
-      ctx.beginPath();
-      ctx.arc(v.x, v.y, v.r * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-
-      // High-tech Pin Labels
-      if (v.label) {
-        ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
-        ctx.font = "8px 'Share Tech Mono', monospace";
-        ctx.fillText(v.label, v.x + 6, v.y - 3);
-      }
-    });
-
-    // 5. Interactive Cursor Electromagnetic Induction
-    if (mouse.active && mouse.x !== null) {
-      const grad = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 140);
-      grad.addColorStop(0, "rgba(56, 189, 248, 0.16)");
-      grad.addColorStop(1, "rgba(56, 189, 248, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 140, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Draw electronic crosshair target
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 18, 0, Math.PI * 2);
-      ctx.moveTo(mouse.x - 24, mouse.y);
-      ctx.lineTo(mouse.x + 24, mouse.y);
-      ctx.moveTo(mouse.x, mouse.y - 24);
-      ctx.lineTo(mouse.x, mouse.y + 24);
-      ctx.stroke();
-    }
-
-    requestAnimationFrame(draw);
-  }
-
-  draw();
-})();
-</script>
-
-<!-- Interactive 3D Multilayer PCB Hardware Engine -->
-<script src="assets/js/pcb-3d.js"></script>
-
-<script>
-// Supabase Notices loader
+// Supabase Notices & Cloud Status loader
 document.addEventListener("DOMContentLoaded", async function() {
+  if (!window.PBCOE) return;
   await window.PBCOE.init();
+
+  const pill = document.getElementById("home-cloud-pill");
+  if (pill && window.PBCOE.getCloudState) {
+    const cs = window.PBCOE.getCloudState();
+    if (cs.status === "online") {
+      pill.className = "pill ok";
+      pill.innerText = "● CLOUD ONLINE";
+    } else if (cs.status === "offline") {
+      pill.className = "pill mid";
+      pill.innerText = "● LOCAL CACHE";
+    } else {
+      pill.className = "pill mid";
+      pill.innerText = "● READY";
+    }
+  }
+
   try {
     const notices = await window.PBCOE.getNotices();
     const cont = document.getElementById("home-notices-container");
@@ -745,6 +563,6 @@ document.addEventListener("DOMContentLoaded", async function() {
         </div>
       `).join("");
     }
-  } catch(e) {}
+  } catch (e) {}
 });
 </script>

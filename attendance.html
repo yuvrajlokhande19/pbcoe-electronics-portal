@@ -66,207 +66,159 @@
 </nav>
 
 <!-- GLOBAL UNIFIED AUTH MODAL -->
-<div id="pbcoe-auth-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:999999;justify-content:center;align-items:center;padding:20px;backdrop-filter:blur(6px);">
-  <div class="card" style="max-width:480px;width:100%;background:var(--bg,#0b0f19);border:1px solid var(--border,#1e293b);box-shadow:0 24px 64px rgba(0,0,0,0.85);border-radius:18px;padding:28px;position:relative;">
-    <button onclick="PBCOE_AUTH.closeLogin()" style="position:absolute;top:18px;right:18px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;">✕</button>
-    
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-      <span style="font-size:1.6rem;">🔐</span>
+<div id="pbcoe-auth-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.78);z-index:999999;justify-content:center;align-items:center;padding:20px;backdrop-filter:blur(8px);">
+  <div class="card" style="max-width:420px;width:100%;background:var(--bg,#0b0f19);border:1px solid var(--glass-border,#1e293b);box-shadow:0 24px 64px rgba(0,0,0,0.75);border-radius:18px;padding:26px;position:relative;">
+    <button onclick="PBCOE_AUTH.closeLogin()" aria-label="Close login modal" style="position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;">✕</button>
+
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <img src="assets/images/pbcoe-round-seal.png" alt="PBCOE" style="width:38px;height:38px;border-radius:50%;background:#fff;padding:2px;">
       <div>
-        <h2 style="margin:0;font-size:1.3rem;color:#38bdf8;">PBCOE Unified Portal</h2>
-        <p style="font-size:0.8rem;color:var(--muted);margin:0;">Select portal access role</p>
+        <h2 style="margin:0;font-size:1.18rem;color:var(--fg);">PBCOE Portal Sign In</h2>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0;">Authenticated Academic &amp; Biometric Access</p>
       </div>
     </div>
 
     <!-- Modal Tabs -->
-    <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:12px;">
-      <button id="auth-tab-student" class="btn btn-sm btn-primary" style="flex:1;" onclick="PBCOE_AUTH.switchTab('student')">👨‍🎓 Student Portal</button>
+    <div style="display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+      <button id="auth-tab-student" class="btn btn-sm btn-primary" style="flex:1;" onclick="PBCOE_AUTH.switchTab('student')">👨‍🎓 Student</button>
       <button id="auth-tab-admin" class="btn btn-sm btn-ghost" style="flex:1;" onclick="PBCOE_AUTH.switchTab('admin')">🛡️ Faculty / Admin</button>
     </div>
 
     <!-- STUDENT LOGIN TAB -->
-    <div id="auth-pane-student">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <label style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);">ERP ID / PRN Number</label>
-        <button type="button" class="btn btn-sm btn-ghost" id="auth-quickfill-btn" onclick="PBCOE_AUTH.quickFillSelectedStudent()" style="font-size:0.72rem;padding:2px 8px;border:1px dashed var(--blue);color:var(--blue);">⚡ 1-Click Fill</button>
-      </div>
+    <form id="auth-pane-student" onsubmit="event.preventDefault();PBCOE_AUTH.submitStudentLogin();">
       <div class="field" style="margin-bottom:12px;">
-        <input type="text" class="input" id="auth-student-prn" placeholder="e.g. 24121227" oninput="PBCOE_AUTH.syncPrnInput()">
+        <label for="auth-student-prn" style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">University PRN / ERP ID</label>
+        <input type="text" class="input" id="auth-student-prn" inputmode="numeric" autocomplete="username" placeholder="Enter your PRN (e.g. 24121227)" oninput="PBCOE_AUTH.syncPrnInput()">
       </div>
 
-      <div class="field" style="margin-bottom:12px;">
+      <!-- Safe Candidate Identity Badge (No DOB leaked) -->
+      <div id="auth-student-match" style="display:none;align-items:center;gap:10px;padding:8px 12px;background:var(--bg-2);border-radius:10px;margin-bottom:12px;border:1px solid var(--glass-border);">
+        <img id="auth-preview-img" src="assets/images/pbcoe-round-seal.png" style="width:36px;height:36px;border-radius:8px;object-fit:cover;border:1.5px solid var(--blue);" onerror="this.src='https://ui-avatars.com/api/?name=PBCOE&background=1e293b&color=38bdf8'">
+        <div style="min-width:0;">
+          <div id="auth-preview-name" style="font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);"></div>
+          <div id="auth-preview-sub" style="font-size:0.72rem;color:var(--muted);"></div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <label style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);">Password (Candidate DOB in DDMMYYYY)</label>
-          <span style="font-size:0.7rem;color:var(--muted);cursor:pointer;" onclick="PBCOE_AUTH.togglePassVisibility('auth-student-dob')">👁️ Show/Hide</span>
+          <label for="auth-student-dob" style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);">Password (DOB: DDMMYYYY)</label>
+          <span style="font-size:0.72rem;color:var(--blue);cursor:pointer;" onclick="PBCOE_AUTH.togglePassVisibility('auth-student-dob')">👁️ Show/Hide</span>
         </div>
-        <input type="password" class="input" id="auth-student-dob" placeholder="Candidate registered DOB (DDMMYYYY)" maxlength="8">
-        <p style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Format: 8 digits (e.g. 19122006 for 19 Dec 2006).</p>
+        <input type="password" class="input" id="auth-student-dob" inputmode="numeric" autocomplete="current-password" placeholder="8-digit DOB (DDMMYYYY)" maxlength="8">
       </div>
 
-      <div class="field" style="margin-bottom:12px;">
-        <label style="font-size:0.75rem;color:var(--muted);">Or Select Candidate Name (65 Cohort)</label>
-        <select class="select" id="auth-student-select" onchange="PBCOE_AUTH.previewStudent()" style="font-size:0.85rem;padding:0.4rem 0.6rem;">
-          <option value="">-- Choose Candidate --</option>
-        </select>
-      </div>
-
-      <div id="auth-student-preview" style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg-2);border-radius:12px;margin-bottom:14px;border:1px solid var(--glass-border);">
-        <img id="auth-preview-img" src="assets/images/students/24121227.jpg" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid var(--blue);" onerror="this.src='https://ui-avatars.com/api/?name=PBCOE&background=1e293b&color=38bdf8'">
-        <div style="flex:1;min-width:0;">
-          <div id="auth-preview-name" style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);">Select or Enter ERP ID</div>
-          <div id="auth-preview-sub" class="mono" style="font-size:0.75rem;color:var(--muted);">PRN: - · Attendance: -</div>
-        </div>
-      </div>
-
-      <div id="auth-student-err" style="color:#f87171;font-size:0.8rem;margin-bottom:12px;display:none;"></div>
-      <button class="btn btn-primary" style="width:100%;font-size:1rem;" onclick="PBCOE_AUTH.submitStudentLogin()">Enter Student Portal ⚡</button>
-    </div>
+      <div id="auth-student-err" role="alert" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-size:0.8rem;padding:8px 12px;border-radius:8px;margin-bottom:12px;"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;font-size:0.95rem;padding:10px;">Sign In to Student Portal →</button>
+    </form>
 
     <!-- FACULTY & ADMIN LOGIN TAB -->
-    <div id="auth-pane-admin" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <label style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);">Admin / Faculty ID</label>
-        <button type="button" class="btn btn-sm btn-ghost" onclick="PBCOE_AUTH.quickFillAdmin()" style="font-size:0.72rem;padding:2px 8px;border:1px dashed var(--yellow);color:var(--yellow);">⚡ 1-Click: Default Admin</button>
+    <form id="auth-pane-admin" style="display:none;" onsubmit="event.preventDefault();PBCOE_AUTH.submitAdminLogin();">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="auth-admin-user" style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Faculty / Admin ID</label>
+        <input type="text" class="input" id="auth-admin-user" autocomplete="username" placeholder="Enter institutional ID">
       </div>
       <div class="field" style="margin-bottom:14px;">
-        <input type="text" class="input" id="auth-admin-user" value="admin" placeholder="admin">
-      </div>
-      <div class="field" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <label style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);">Password</label>
-          <span style="font-size:0.7rem;color:var(--muted);cursor:pointer;" onclick="PBCOE_AUTH.togglePassVisibility('auth-admin-pass')">👁️ Show/Hide</span>
+          <label for="auth-admin-pass" style="font-weight:700;font-size:0.75rem;text-transform:uppercase;color:var(--muted);">Password</label>
+          <span style="font-size:0.72rem;color:var(--blue);cursor:pointer;" onclick="PBCOE_AUTH.togglePassVisibility('auth-admin-pass')">👁️ Show/Hide</span>
         </div>
-        <input type="password" class="input" id="auth-admin-pass" value="pbcoe2026" placeholder="Enter password">
+        <input type="password" class="input" id="auth-admin-pass" autocomplete="current-password" placeholder="Enter faculty password">
       </div>
-      <div id="auth-admin-err" style="color:#f87171;font-size:0.8rem;margin-bottom:12px;display:none;"></div>
-      <button class="btn btn-accent" style="width:100%;font-size:1rem;" onclick="PBCOE_AUTH.submitAdminLogin()">Unlock Admin Console ⚡</button>
-      <p style="font-size:0.75rem;color:var(--muted);text-align:center;margin-top:10px;">Authorized Access: Dr. Pravin Pokle (HOD) &amp; ETC Faculty Coordinators</p>
-    </div>
+      <div id="auth-admin-err" role="alert" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-size:0.8rem;padding:8px 12px;border-radius:8px;margin-bottom:12px;"></div>
+      <button type="submit" class="btn btn-accent" style="width:100%;font-size:0.95rem;padding:10px;">Sign In to Faculty Console →</button>
+    </form>
 
-    <div style="margin-top:16px;text-align:center;font-size:0.75rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;">
+    <div style="margin-top:16px;text-align:center;font-size:0.74rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;">
       <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;"></span>
-      <span>PBCOE Department of Electronics &amp; Telecommunication (DTE: EN 4177)</span>
+      <span>PBCOE ETC Department · DTE EN 4177</span>
     </div>
-
   </div>
 </div>
 
 <script>
 window.PBCOE_AUTH = {
-  openLogin: function() {
-    document.getElementById("pbcoe-auth-modal").style.display = "flex";
-    this.populateStudentDropdown();
+  openLogin: function(tab) {
+    const modal = document.getElementById("pbcoe-auth-modal");
+    if (!modal) return;
+    modal.style.display = "flex";
+    const sErr = document.getElementById("auth-student-err");
+    const aErr = document.getElementById("auth-admin-err");
+    if (sErr) sErr.style.display = "none";
+    if (aErr) aErr.style.display = "none";
+    this.switchTab(tab === "admin" ? "admin" : "student");
+    setTimeout(() => {
+      const target = document.getElementById(tab === "admin" ? "auth-admin-user" : "auth-student-prn");
+      if (target) target.focus();
+    }, 50);
   },
   closeLogin: function() {
-    document.getElementById("pbcoe-auth-modal").style.display = "none";
+    const modal = document.getElementById("pbcoe-auth-modal");
+    if (modal) modal.style.display = "none";
   },
   switchTab: function(tab) {
-    document.getElementById("auth-pane-student").style.display = tab === 'student' ? 'block' : 'none';
-    document.getElementById("auth-pane-admin").style.display = tab === 'admin' ? 'block' : 'none';
-    document.getElementById("auth-tab-student").className = "btn btn-sm " + (tab === 'student' ? 'btn-primary' : 'btn-ghost');
-    document.getElementById("auth-tab-admin").className = "btn btn-sm " + (tab === 'admin' ? 'btn-primary' : 'btn-ghost');
-  },
-  quickFillStudent: function(prn, dob) {
-    document.getElementById("auth-student-prn").value = prn;
-    document.getElementById("auth-student-dob").value = dob;
-    this.syncPrnInput();
-  },
-  quickFillAdmin: function() {
-    document.getElementById("auth-admin-user").value = "admin";
-    document.getElementById("auth-admin-pass").value = "pbcoe2026";
+    const isAdmin = tab === 'admin';
+    document.getElementById("auth-pane-student").style.display = isAdmin ? 'none' : 'block';
+    document.getElementById("auth-pane-admin").style.display = isAdmin ? 'block' : 'none';
+    document.getElementById("auth-tab-student").className = "btn btn-sm " + (!isAdmin ? 'btn-primary' : 'btn-ghost');
+    document.getElementById("auth-tab-admin").className = "btn btn-sm " + (isAdmin ? 'btn-primary' : 'btn-ghost');
   },
   togglePassVisibility: function(inputId) {
     const el = document.getElementById(inputId);
-    if (el) {
-      el.type = el.type === "password" ? "text" : "password";
-    }
-  },
-  populateStudentDropdown: function() {
-    if (!window.PBCOE) return;
-    const sel = document.getElementById("auth-student-select");
-    if (!sel || sel.children.length > 2) return;
-    const list = window.PBCOE.getStudents();
-    sel.innerHTML = '<option value="">-- Choose Candidate --</option>' + 
-      list.map(s => {
-        const shortName = window.PBCOE.formatShortName(s.name);
-        const shortPrn = window.PBCOE.formatShortPrn(s.prn);
-        return `<option value="${s.prn}">${shortName} (${shortPrn})</option>`;
-      }).join("");
-    if (list.length > 0) {
-      sel.value = list[0].prn;
-      this.previewStudent();
-    }
-  },
-  previewStudent: function() {
-    const sel = document.getElementById("auth-student-select");
-    const prn = sel.value;
-    document.getElementById("auth-student-prn").value = prn;
-    const s = window.PBCOE.getStudentByPrn(prn);
-    if (s) {
-      const shortName = window.PBCOE.formatShortName(s.name);
-      document.getElementById("auth-preview-img").src = s.image;
-      document.getElementById("auth-preview-name").innerText = `${shortName} (${s.prn})`;
-      document.getElementById("auth-preview-sub").innerText = `Monthly Attendance: ${s.attendance_percentage}% · Registered DOB: ${s.dob}`;
-      document.getElementById("auth-student-dob").value = s.dob;
-      const qBtn = document.getElementById("auth-quickfill-btn");
-      if (qBtn) qBtn.innerText = `⚡ 1-Click: ${shortName}`;
-    }
+    if (el) el.type = el.type === "password" ? "text" : "password";
   },
   syncPrnInput: function() {
-    const prn = document.getElementById("auth-student-prn").value.trim();
-    const sel = document.getElementById("auth-student-select");
-    sel.value = prn;
-    const s = window.PBCOE.getStudentByPrn(prn);
-    if (s) {
-      const shortName = window.PBCOE.formatShortName(s.name);
-      document.getElementById("auth-preview-img").src = s.image;
-      document.getElementById("auth-preview-name").innerText = `${shortName} (${s.prn})`;
-      document.getElementById("auth-preview-sub").innerText = `Monthly Attendance: ${s.attendance_percentage}% · Registered DOB: ${s.dob}`;
-      document.getElementById("auth-student-dob").value = s.dob;
-      const qBtn = document.getElementById("auth-quickfill-btn");
-      if (qBtn) qBtn.innerText = `⚡ 1-Click: ${shortName}`;
-    }
-  },
-  quickFillSelectedStudent: function() {
-    const sel = document.getElementById("auth-student-select");
-    const prn = (document.getElementById("auth-student-prn").value.trim() || sel.value || "24121227");
-    const s = window.PBCOE.getStudentByPrn(prn);
-    if (s) {
-      this.quickFillStudent(s.prn, s.dob);
+    if (!window.PBCOE) return;
+    const prn = (document.getElementById("auth-student-prn").value || "").trim();
+    const matchBox = document.getElementById("auth-student-match");
+    const err = document.getElementById("auth-student-err");
+    if (err) err.style.display = "none";
+
+    const s = prn.length >= 6 ? window.PBCOE.getStudentByPrn(prn) : null;
+    if (s && matchBox) {
+      const shortName = window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
+      document.getElementById("auth-preview-img").src = s.image || "assets/images/pbcoe-round-seal.png";
+      document.getElementById("auth-preview-name").innerText = shortName;
+      document.getElementById("auth-preview-sub").innerText = `PRN: ${s.prn} · ${s.year || 'ETC'}`;
+      matchBox.style.display = "flex";
+    } else if (matchBox) {
+      matchBox.style.display = "none";
     }
   },
   submitStudentLogin: function() {
-    const prn = document.getElementById("auth-student-prn").value.trim() || document.getElementById("auth-student-select").value;
-    const dob = document.getElementById("auth-student-dob").value.trim();
+    const prn = (document.getElementById("auth-student-prn").value || "").trim();
+    const dob = (document.getElementById("auth-student-dob").value || "").trim();
     const err = document.getElementById("auth-student-err");
 
-    if (!prn) {
-      if (err) { err.style.display = "block"; err.innerText = "Please select or enter your ERP ID / PRN Number."; }
-      return;
-    }
     const res = window.PBCOE.loginStudent(prn, dob);
     if (res.success) {
       if (err) err.style.display = "none";
       this.closeLogin();
       this.updateNavUser();
-      location.href = "student-portal.html?prn=" + encodeURIComponent(prn);
+      location.href = "student-portal.html";
     } else {
-      if (err) { err.style.display = "block"; err.innerText = res.message; }
-      else alert(res.message);
+      if (err) {
+        err.style.display = "block";
+        err.innerText = res.message;
+      }
     }
   },
   submitAdminLogin: function() {
-    const u = document.getElementById("auth-admin-user").value;
-    const p = document.getElementById("auth-admin-pass").value;
-    const res = window.PBCOE.loginAdmin(u, p);
+    const u = (document.getElementById("auth-admin-user").value || "").trim();
+    const p = (document.getElementById("auth-admin-pass").value || "").trim();
     const err = document.getElementById("auth-admin-err");
+
+    const res = window.PBCOE.loginAdmin(u, p);
     if (res.success) {
-      err.style.display = "none";
+      if (err) err.style.display = "none";
       this.closeLogin();
+      this.updateNavUser();
       location.href = "faculty-portal.html";
     } else {
-      err.style.display = "block";
-      err.innerText = res.message;
+      if (err) {
+        err.style.display = "block";
+        err.innerText = res.message;
+      }
     }
   },
   updateNavUser: function() {
@@ -374,155 +326,101 @@ document.addEventListener("DOMContentLoaded", async function() {
 
 <main>
 <!--TITLE:Biometric Attendance Hub — PBCOE Electronics Portal-->
-<section class="page-hero" style="padding-bottom:1.5rem">
-  <div class="blob blue" style="width:320px;height:320px;top:-90px;right:-40px"></div>
+<section class="page-hero" style="padding-bottom:1.2rem">
+  <div class="blob blue" style="width:280px;height:280px;top:-90px;right:-40px"></div>
   <div class="container">
-    <p class="crumb reveal"><a href="index.html">HOME</a> / LABS / BIOMETRICS</p>
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+    <p class="crumb reveal"><a href="index.html">HOME</a> / BIOMETRIC ATTENDANCE</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
       <div>
         <h1 class="reveal" style="--d:.08s;margin:0;">Biometric <span class="grad-text">Attendance Station</span></h1>
-        <p class="section-sub reveal" style="--d:.16s mono;margin-top:6px;">R307 OPTICAL TELEMETRY · ESP32 IOT CORE · DIRECT SUPABASE CLOUD SYNC</p>
+        <p class="section-sub reveal" style="--d:.16s;margin-top:4px;font-size:0.88rem;">R307 Optical Sensor · ESP32 Cloud Node · Live Cohort Attendance</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;">
-        <button class="btn btn-sm btn-ghost" onclick="window.PBCOE_AUTH.openLogin()">🔐 Portal Login</button>
-        <button class="btn btn-sm btn-primary" onclick="openEnrollDialog()">+ Enroll Fingerprint ⚡</button>
+        <button class="btn btn-sm btn-primary" onclick="openEnrollDialog()">+ Enroll Fingerprint 🪪</button>
+        <button class="btn btn-sm btn-ghost" onclick="refreshData()">↻ Sync</button>
       </div>
     </div>
   </div>
 </section>
 
-<div class="ticker marquee-light" aria-hidden="true">
-  <div class="ticker-track" data-ticker>
-    <span><b>CLOUD BACKEND:</b> SUPABASE POSTGRESQL REST STREAM</span><span class="dot">//</span>
-    <span><b>SENSOR HARDWARE:</b> R307 DUAL-PASS OPTICAL PRISM</span><span class="dot">//</span>
-    <span><b>COHORT DIRECTORY:</b> 65 CANDIDATES ACTIVE</span><span class="dot">//</span>
-    <span><b>ACCURACY:</b> 2-PASS VECTOR FUSION</span><span class="dot">//</span>
-  </div>
-</div>
-
-<section class="section" style="padding-top:2rem">
+<section class="section" style="padding-top:1.4rem">
   <div class="container">
 
-    <!-- Node Telemetry Metrics Cards -->
-    <div class="stats-grid" data-stagger style="margin-bottom:1.8rem">
+    <!-- 4 Clean Summary Metrics -->
+    <div class="stats-grid" data-stagger style="margin-bottom:1.5rem">
       <div class="glass stat" style="border-top:3px solid #22c55e;">
-        <div class="num" id="stat-cloud-status" style="font-size:1.4rem;color:#22c55e;">ONLINE</div>
-        <div class="lbl">Supabase Cloud Bus</div>
-      </div>
-      <div class="glass stat" style="cursor:pointer;" onclick="switchEnrollView('all')">
-        <div class="num"><span data-count="65">65</span></div>
-        <div class="lbl">Total Candidates</div>
+        <div class="num" id="stat-cloud-status" style="font-size:1.35rem;color:#22c55e;">ONLINE</div>
+        <div class="lbl">Cloud Status</div>
       </div>
       <div class="glass stat" style="cursor:pointer;" onclick="switchEnrollView('enrolled')">
-        <div class="num" id="stat-enrolled-count" style="color:#22c55e;">3</div>
-        <div class="lbl">🟢 Enrolled Fingerprints</div>
+        <div class="num" id="stat-enrolled-count" style="color:#22c55e;">0</div>
+        <div class="lbl">Enrolled</div>
       </div>
       <div class="glass stat" style="cursor:pointer;" onclick="switchEnrollView('pending')">
-        <div class="num" id="stat-pending-count" style="color:#f59e0b;">62</div>
-        <div class="lbl">⏳ Pending Registration</div>
+        <div class="num" id="stat-pending-count" style="color:#f59e0b;">65</div>
+        <div class="lbl">Pending</div>
       </div>
       <div class="glass stat" style="cursor:pointer;" onclick="switchView('feed')">
         <div class="num" id="stat-total-scans" style="color:#38bdf8;">0</div>
-        <div class="lbl">⚡ Scans Recorded</div>
+        <div class="lbl">Live Scans</div>
       </div>
     </div>
 
-    <!-- Mode Selector & Controls -->
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.8rem;">
+    <!-- Simple 3-Tab Navigation -->
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:1.4rem;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-sm btn-primary" id="btn-tab-feed" onclick="switchView('feed')">⚡ Live Attendance Feed</button>
-        <button class="btn btn-sm btn-ghost" id="btn-tab-enrolled" onclick="switchEnrollView('enrolled')">🟢 Enrolled Fingerprints (<span id="tab-cnt-enrolled">3</span>)</button>
-        <button class="btn btn-sm btn-ghost" id="btn-tab-pending" onclick="switchEnrollView('pending')">⏳ Not Enrolled (<span id="tab-cnt-pending">62</span>)</button>
-        <button class="btn btn-sm btn-ghost" id="btn-tab-all" onclick="switchEnrollView('all')">📋 All Candidates (65)</button>
-        <button class="btn btn-sm btn-ghost" id="btn-tab-roster" onclick="switchView('roster')">🪪 Candidate Directory</button>
+        <button class="btn btn-sm btn-primary" id="btn-tab-feed" onclick="switchView('feed')">⚡ Live Attendance Stream</button>
+        <button class="btn btn-sm btn-ghost" id="btn-tab-enroll" onclick="switchEnrollView('all')">🪪 Enroll &amp; Manage (<span id="tab-cnt-enrolled">0</span>/65)</button>
+        <button class="btn btn-sm btn-ghost" id="btn-tab-roster" onclick="switchView('roster')">👥 Candidate Directory</button>
       </div>
-      <div style="display:flex;gap:12px;align-items:center;">
-        <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer;color:var(--muted);">
-          <input type="checkbox" id="chk-sound" checked> Audio Chime 🔔
-        </label>
-        <button class="btn btn-sm btn-ghost" onclick="refreshData()">Sync Stream 🔄</button>
-      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer;color:var(--muted);">
+        <input type="checkbox" id="chk-sound" checked> Audio Chime
+      </label>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- HOURLY LECTURE ATTENDANCE CONSOLE (10:00 AM – 5:00 PM)       -->
-    <!-- Rule: Strictly 1 Attendance Scan Per Candidate Per Lecture   -->
-    <!-- ============================================================ -->
-    <div class="card reveal" style="margin-bottom:1.8rem;border:1.5px solid var(--glass-border);background:linear-gradient(180deg, var(--bg-2) 0%, rgba(15,23,42,0.4) 100%);">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:1.5rem;">🕒</span>
-          <div>
-            <h3 style="margin:0;font-size:1.15rem;color:var(--fg);">Hourly Lecture Attendance System <span class="pill ok" style="font-size:0.68rem;padding:2px 8px;vertical-align:middle;">1 SCAN PER LECTURE</span></h3>
-            <p style="margin:2px 0 0;font-size:0.8rem;color:var(--muted);">1-Hour Lecture Slots (10:00 AM – 5:00 PM) · Automatic Duplicate Protection</p>
-          </div>
+    <!-- Streamlined Active Lecture & Check-in Terminal -->
+    <div class="card reveal" style="margin-bottom:1.5rem;padding:16px 20px;border:1px solid var(--glass-border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <span class="mono" style="font-size:0.72rem;color:var(--blue);font-weight:700;" id="active-slot-pill">ACTIVE LECTURE SLOT #1 (10:00 – 11:00)</span>
+          <div style="font-size:1rem;font-weight:700;color:var(--fg);margin-top:2px;" id="active-slot-title">ET501T Embedded Systems</div>
+          <div style="font-size:0.78rem;color:var(--muted);" id="active-slot-meta">Mr. Suhas D. Kakde · E-101 (IoT Lab)</div>
         </div>
-        <div id="live-lecture-clock" class="mono" style="font-size:0.85rem;color:var(--blue);background:rgba(56,189,248,0.1);padding:4px 12px;border-radius:99px;border:1px solid rgba(56,189,248,0.3);">
-          ● ACTIVE CLOCK: --:--:--
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="live-lecture-clock" class="mono" style="font-size:0.78rem;color:var(--blue);background:rgba(56,189,248,0.1);padding:4px 10px;border-radius:99px;">--:--:--</span>
+          <span class="pill ok" style="font-size:0.7rem;" id="active-slot-timer">1 Scan / Lecture</span>
         </div>
       </div>
 
-      <!-- Current Active Lecture Banner -->
-      <div id="active-lecture-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:12px 16px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:12px;margin-bottom:1.2rem;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <span style="width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e;display:inline-block;"></span>
-          <div>
-            <div style="font-size:0.75rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.06em;" id="active-slot-pill">ACTIVE LECTURE SLOT #1 (10:00 AM – 11:00 AM)</div>
-            <div style="font-size:1.05rem;font-weight:700;color:var(--fg);margin-top:2px;" id="active-slot-title">ET501T Embedded Systems</div>
-            <div style="font-size:0.8rem;color:var(--muted);" id="active-slot-meta">Faculty: Mr. Suhas D. Kakde · Room: E-101 (IoT Lab)</div>
-          </div>
+      <!-- Compact Slot Pills -->
+      <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;" id="lecture-slot-pills"></div>
+
+      <!-- Clean Verification Form -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;align-items:end;padding-top:10px;border-top:1px solid var(--border);">
+        <div>
+          <label style="font-size:0.72rem;color:var(--muted);display:block;margin-bottom:4px;">Candidate</label>
+          <select id="terminal-student-select" class="select" style="width:100%;font-size:0.86rem;padding:0.45rem 0.7rem;"></select>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span class="pill mid" style="font-size:0.75rem;" id="active-slot-timer">⏱️ 1-Hour Session</span>
+        <div>
+          <label style="font-size:0.72rem;color:var(--muted);display:block;margin-bottom:4px;">Lecture Slot (10 AM – 5 PM)</label>
+          <select id="terminal-slot-select" class="select" style="width:100%;font-size:0.86rem;padding:0.45rem 0.7rem;" onchange="this.dataset.userChanged='true';selectLectureSlot(parseInt(this.value,10));">
+            <option value="1">Slot 1: 10:00 - 11:00 · ET501T Embedded Systems</option>
+            <option value="2">Slot 2: 11:00 - 12:00 · ET502T Comm. Electronics</option>
+            <option value="3">Slot 3: 12:00 - 01:00 · ET505T Signals &amp; Systems</option>
+            <option value="4">Slot 4: 01:00 - 02:00 · ET507 Seminar / Recess</option>
+            <option value="5">Slot 5: 02:00 - 03:00 · ET503P Embedded Lab A</option>
+            <option value="6">Slot 6: 03:00 - 04:00 · ET503P Embedded Lab B</option>
+            <option value="7">Slot 7: 04:00 - 05:00 · ET506-1T VHDL Synthesis</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-primary" id="terminal-btn-scan" style="width:100%;padding:9px 14px;font-size:0.88rem;" onclick="executeLectureScan()">
+            ⚡ Verify Attendance Scan
+          </button>
         </div>
       </div>
 
-      <!-- 7 Hourly Lecture Slot Selector Pills -->
-      <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:1.2rem;" id="lecture-slot-pills">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <!-- Interactive Biometric Scan Check-in Terminal -->
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;">
-        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-          <span>Biometric Sensor Verification Terminal</span>
-          <span style="color:var(--yellow);font-size:0.75rem;">Rule: 1 check-in per candidate per lecture</span>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;align-items:end;">
-          <div>
-            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">Select Candidate to Scan</label>
-            <select id="terminal-student-select" class="select" style="width:100%;font-size:0.88rem;padding:0.45rem 0.7rem;">
-              <!-- Populated dynamically -->
-            </select>
-          </div>
-
-          <div>
-            <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;">Target Lecture Slot</label>
-            <select id="terminal-slot-select" class="select" style="width:100%;font-size:0.88rem;padding:0.45rem 0.7rem;">
-              <option value="1">Slot 1: 10:00 - 11:00 AM · ET501T Embedded Systems</option>
-              <option value="2">Slot 2: 11:00 - 12:00 PM · ET502T Communication Electronics</option>
-              <option value="3">Slot 3: 12:00 - 01:00 PM · ET505T Signals &amp; Systems</option>
-              <option value="4">Slot 4: 01:00 - 02:00 PM · ET507 Academic Seminar / Recess</option>
-              <option value="5">Slot 5: 02:00 - 03:00 PM · ET503P Embedded Lab - Batch A</option>
-              <option value="6">Slot 6: 03:00 - 04:00 PM · ET503P Embedded Lab - Batch B</option>
-              <option value="7">Slot 7: 04:00 - 05:00 PM · ET506-1T VHDL Advanced Synthesis</option>
-            </select>
-          </div>
-
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button class="btn btn-primary" id="terminal-btn-scan" style="flex:1;padding:9px 16px;font-size:0.9rem;" onclick="executeLectureScan()">
-              ⚡ Verify Optical Scan
-            </button>
-            <button class="btn btn-ghost btn-sm" onclick="quickFillTerminalYuvraj()" title="Quick fill Yuvraj Lokhande" style="padding:9px 12px;font-size:0.8rem;border:1px dashed var(--blue);color:var(--blue);white-space:nowrap;">
-              👤 Yuvraj #16
-            </button>
-          </div>
-        </div>
-
-        <!-- Terminal Status Message Banner -->
-        <div id="terminal-feedback" style="display:none;margin-top:12px;padding:10px 14px;border-radius:10px;font-size:0.85rem;line-height:1.45;"></div>
-      </div>
+      <div id="terminal-feedback" style="display:none;margin-top:10px;padding:10px 14px;border-radius:10px;font-size:0.84rem;line-height:1.45;"></div>
     </div>
 
     <!-- ========================================== -->
@@ -1319,9 +1217,17 @@ async function startDialogEnrollment() {
   let cmdId = null;
   try {
     const cmdRes = await window.PBCOE.triggerCloudEnrollment(slot, s.name, s.prn);
-    cmdId = cmdRes && cmdRes.commandId;
+    if (!cmdRes || !cmdRes.success || !cmdRes.commandId) {
+      _setEnrollError((cmdRes && cmdRes.message) || "Unable to dispatch enrollment command to hardware queue. Check network or try Test Hardware Auto-Flow below.");
+      return;
+    }
+    cmdId = cmdRes.commandId;
     _enrollCurrentCmdId = cmdId;
-  } catch(e) { console.warn("[Enroll] Command dispatch error:", e); }
+  } catch (e) {
+    console.warn("[Enroll] Command dispatch error:", e);
+    _setEnrollError("Network error while contacting hardware queue. Check your connection and try again.");
+    return;
+  }
 
   // Start hardware-driven state machine poll
   pollHardwareEnrollment(cmdId, s, slot, fingerType);
@@ -1665,13 +1571,16 @@ function switchView(view) {
   document.getElementById("view-enroll").style.display = view === 'enroll' ? 'block' : 'none';
   document.getElementById("view-roster").style.display = view === 'roster' ? 'block' : 'none';
 
-  ["btn-tab-feed", "btn-tab-enrolled", "btn-tab-pending", "btn-tab-all", "btn-tab-roster"].forEach(id => {
+  ["btn-tab-feed", "btn-tab-enroll", "btn-tab-roster"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.className = "btn btn-sm btn-ghost";
   });
 
   if (view === 'feed') {
     const btn = document.getElementById("btn-tab-feed");
+    if (btn) btn.className = "btn btn-sm btn-primary";
+  } else if (view === 'enroll') {
+    const btn = document.getElementById("btn-tab-enroll");
     if (btn) btn.className = "btn btn-sm btn-primary";
   } else if (view === 'roster') {
     const btn = document.getElementById("btn-tab-roster");
@@ -1684,34 +1593,32 @@ function switchEnrollView(filter) {
   const sel = document.getElementById("enroll-filter");
   if (sel) sel.value = filter;
   renderEnrollMasterTable();
-
-  ["btn-tab-feed", "btn-tab-enrolled", "btn-tab-pending", "btn-tab-all", "btn-tab-roster"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.className = "btn btn-sm btn-ghost";
-  });
-
-  if (filter === 'enrolled') {
-    const btn = document.getElementById("btn-tab-enrolled");
-    if (btn) btn.className = "btn btn-sm btn-primary";
-  } else if (filter === 'pending') {
-    const btn = document.getElementById("btn-tab-pending");
-    if (btn) btn.className = "btn btn-sm btn-primary";
-  } else {
-    const btn = document.getElementById("btn-tab-all");
-    if (btn) btn.className = "btn btn-sm btn-primary";
-  }
 }
 
 function refreshData() {
   window.PBCOE.pollAttendance(renderLogsTable);
 }
 
-function renderLogsTable(records) {
+function renderLogsTable(records, cloudState) {
   const tbody = document.getElementById("attendance-tbody");
   if (!tbody) return;
 
+  const cloudEl = document.getElementById("stat-cloud-status");
+  if (cloudEl && cloudState) {
+    if (cloudState.status === "online") {
+      cloudEl.innerText = "ONLINE";
+      cloudEl.style.color = "#22c55e";
+    } else if (cloudState.status === "offline") {
+      cloudEl.innerText = "OFFLINE";
+      cloudEl.style.color = "#f59e0b";
+    } else if (cloudState.status === "error") {
+      cloudEl.innerText = "ERROR";
+      cloudEl.style.color = "#ef4444";
+    }
+  }
+
   const totalScansEl = document.getElementById("stat-total-scans");
-  if (totalScansEl) totalScansEl.innerText = records.length;
+  if (totalScansEl) totalScansEl.innerText = Array.isArray(records) ? records.length : 0;
 
   // Check if latest scan is unregistered
   const alertEl = document.getElementById("unrecognized-scan-alert");

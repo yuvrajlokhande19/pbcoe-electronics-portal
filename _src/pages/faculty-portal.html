@@ -18,82 +18,71 @@
 
 <!-- ADMIN LOGIN GATE (Shown if not logged in as Admin) -->
 <div id="admin-gate" style="display:none;padding:40px 20px;">
-  <div class="container" style="max-width:520px;">
-    <div class="card" style="text-align:center;padding:36px 28px;border:1px solid #f59e0b;box-shadow:0 16px 48px rgba(0,0,0,0.4);">
-      <div style="font-size:3rem;margin-bottom:12px;">🛡️</div>
-      <h2 style="margin:0 0 8px 0;color:#fbbf24;">Admin Authentication Required</h2>
-      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:24px;">Please enter faculty administrative credentials to customize timetables and manage biometric records.</p>
-      
-      <div class="field" style="margin-bottom:14px;text-align:left;">
-        <label>Admin Username</label>
-        <input type="text" class="input" id="gate-user" value="admin">
+  <div class="container" style="max-width:460px;">
+    <form class="card" onsubmit="event.preventDefault();submitGateLogin();" style="text-align:center;padding:34px 26px;border:1px solid var(--glass-border);box-shadow:var(--shadow);">
+      <div style="font-size:2.6rem;margin-bottom:10px;">🛡️</div>
+      <h2 style="margin:0 0 8px 0;color:var(--fg);">Faculty / Admin Sign In</h2>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:22px;">Enter your institutional credentials to access cohort attendance, timetable, notices, and document verification.</p>
+
+      <div class="field" style="margin-bottom:12px;text-align:left;">
+        <label for="gate-user" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Faculty / Admin ID</label>
+        <input type="text" class="input" id="gate-user" autocomplete="username" placeholder="Enter institutional ID">
       </div>
-      <div class="field" style="margin-bottom:20px;text-align:left;">
-        <label>Password</label>
-        <input type="password" class="input" id="gate-pass" value="pbcoe2026">
+      <div class="field" style="margin-bottom:16px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label for="gate-pass" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--muted);">Password</label>
+          <span style="font-size:0.72rem;color:var(--blue);cursor:pointer;" onclick="window.PBCOE_AUTH && window.PBCOE_AUTH.togglePassVisibility('gate-pass')">👁️ Show/Hide</span>
+        </div>
+        <input type="password" class="input" id="gate-pass" autocomplete="current-password" placeholder="Enter faculty password">
       </div>
-      <div id="gate-err" style="color:#f87171;font-size:0.8rem;margin-bottom:14px;display:none;"></div>
-      <button class="btn btn-accent" style="width:100%;font-size:1rem;" onclick="submitGateLogin()">Unlock Administrative Console</button>
-    </div>
+      <div id="gate-err" role="alert" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-size:0.8rem;padding:8px 12px;border-radius:8px;margin-bottom:14px;text-align:left;"></div>
+      <button type="submit" class="btn btn-accent" style="width:100%;font-size:0.98rem;padding:10px;">Sign In to Faculty Console →</button>
+    </form>
   </div>
 </div>
 
 <!-- MAIN ADMIN CONSOLE CONTENT -->
-<div id="admin-content">
-  <div class="ticker marquee-light" aria-hidden="true">
-    <div class="ticker-track" data-ticker>
-      <span><b>ADMIN MODE:</b> FULL PERMISSION LEVEL 4</span><span class="dot">//</span>
-      <span><b>COHORT:</b> 65 REGISTERED B.TECH STUDENTS</span><span class="dot">//</span>
-      <span><b>TIMETABLE ENGINE:</b> DYNAMIC SYNC ACTIVE</span><span class="dot">//</span>
-      <span><b>CLOUD TELEMETRY:</b> SUPABASE POSTGRESQL SYNCHRONIZED</span><span class="dot">//</span>
-    </div>
-  </div>
-
-  <section class="section" style="padding-top:2rem">
+<div id="admin-content" style="display:none;">
+  <section class="section" style="padding-top:1.5rem">
     <div class="container">
-      
-      <!-- Top Metrics -->
-      <div class="stats-grid" data-stagger style="margin-bottom:1.8rem">
-        <div class="glass stat"><div class="num"><span data-count="65">65</span></div><div class="lbl">Supervised Candidates</div></div>
-        <div class="glass stat"><div class="num"><span data-count="91">91</span>%</div><div class="lbl">Class Average Attendance</div></div>
-        <div class="glass stat"><div class="num" id="stat-at-risk" style="color:#f87171;">4</div><div class="lbl">At-Risk (&lt; 75% Threshold)</div></div>
-        <div class="glass stat"><div class="num" style="color:#38bdf8;font-size:1.4rem;">ONLINE</div><div class="lbl">Cloud Sync Status</div></div>
+
+      <!-- 4 Clean Top Metrics -->
+      <div class="stats-grid" data-stagger style="margin-bottom:1.5rem">
+        <div class="glass stat"><div class="num"><span data-count="65">65</span></div><div class="lbl">Cohort Students</div></div>
+        <div class="glass stat"><div class="num" id="stat-enrolled-fac" style="color:#22c55e;">0</div><div class="lbl">Enrolled Biometrics</div></div>
+        <div class="glass stat"><div class="num" id="stat-at-risk" style="color:#f87171;">0</div><div class="lbl">Below Threshold</div></div>
+        <div class="glass stat"><div class="num" id="fac-cloud-status" style="color:#38bdf8;font-size:1.35rem;">ONLINE</div><div class="lbl">Cloud Sync</div></div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div style="display:flex;gap:8px;margin-bottom:1.8rem;flex-wrap:wrap;">
-        <button class="btn btn-sm btn-primary" id="btn-fac-roster" onclick="switchFacTab('roster')">👥 Candidate Roster (65)</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-wa" onclick="switchFacTab('wa')">💬 Department Messenger (WhatsApp)</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-docs" onclick="switchFacTab('docs')">📁 Submitted Documents</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-telemetry" onclick="switchFacTab('telemetry')">⚡ Biometric Telemetry &amp; Hardware</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-debarment" onclick="switchFacTab('debarment')">⚠️ Debarment Warning Center</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-timetable" onclick="switchFacTab('timetable')">🗓️ Timetable Editor</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-override" onclick="switchFacTab('override')">✏️ Attendance Override</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-notices" onclick="switchFacTab('notices')">📌 Notice Publisher</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-games" onclick="switchFacTab('games')">🎮 Arcade Hub</button>
-        <button class="btn btn-sm btn-ghost" id="btn-fac-settings" onclick="switchFacTab('settings')">⚙️ System Settings</button>
+      <!-- 5 Clean Navigation Tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" id="btn-fac-roster" onclick="switchFacTab('roster')">👥 Cohort &amp; Attendance</button>
+        <button class="btn btn-sm btn-ghost" id="btn-fac-timetable" onclick="switchFacTab('timetable')">🗓️ Timetable</button>
+        <button class="btn btn-sm btn-ghost" id="btn-fac-notices" onclick="switchFacTab('notices')">📌 Notices &amp; Docs</button>
+        <button class="btn btn-sm btn-ghost" id="btn-fac-wa" onclick="switchFacTab('wa')">💬 Messenger</button>
+        <button class="btn btn-sm btn-ghost" id="btn-fac-settings" onclick="switchFacTab('settings')">⚙️ Cloud &amp; Settings</button>
       </div>
 
-      <!-- TAB 1: ROSTER & BIOMETRIC STATUS -->
+      <!-- TAB 1: COHORT ROSTER, DEBARMENT & MANUAL OVERRIDE -->
       <div id="fac-tab-roster">
-        <div class="card reveal" style="margin-bottom:2rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:1.2rem;">
+        <div class="card reveal" style="margin-bottom:1.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1rem;">
             <div>
               <h3 style="margin:0;">Class Candidate Directory &amp; Biometric Records</h3>
-              <p style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Showing all 65 students with candidate photo, PRN, and attendance status</p>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Filter by attendance status or manage biometric enrollment</p>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select class="select" id="roster-filter-badge" style="padding:.4rem .8rem;font-size:.85rem;" onchange="facFilter()">
                 <option value="all">All Students (65)</option>
-                <option value="risk">At-Risk Only (&lt;75%)</option>
+                <option value="risk">Below Threshold (&lt;75%)</option>
                 <option value="regular">Regular (&ge;75%)</option>
               </select>
-              <input type="text" id="fac-search" class="input" placeholder="Search by name or PRN..." style="max-width:260px;padding:.5rem 1rem;" oninput="facFilter()">
+              <input type="text" id="fac-search" class="input" placeholder="Search name or PRN..." style="max-width:220px;padding:.45rem .8rem;" oninput="facFilter()">
             </div>
           </div>
 
           <div style="overflow-x:auto;">
-            <table class="tbl" style="width:100%;min-width:680px;">
+            <table class="tbl" style="width:100%;min-width:660px;">
               <thead>
                 <tr>
                   <th>Photo</th>
@@ -108,6 +97,57 @@
                 <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">Loading student cohort...</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Compact Side-by-Side: Debarment List & Manual Attendance Override -->
+        <div class="grid-2" style="align-items:start;">
+          <div class="card reveal" style="padding:20px;border:1px solid rgba(239,68,68,0.28);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+              <h3 style="margin:0;color:#f87171;font-size:1.05rem;">⚠️ Attendance Shortfall List</h3>
+              <button class="btn btn-sm btn-ghost" onclick="renderDebarmentList()" style="padding:3px 8px;font-size:0.75rem;">↻ Refresh</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="tbl" style="width:100%;font-size:0.84rem;">
+                <thead>
+                  <tr><th>Candidate</th><th>PRN</th><th>ATT</th><th>Action</th></tr>
+                </thead>
+                <tbody id="debarment-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card reveal" style="padding:20px;">
+            <h3 style="margin:0 0 6px;color:var(--blue);font-size:1.05rem;">✏️ Manual Attendance Override</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Record official leave, competition duty, or medical exemption.</p>
+            <div class="field" style="margin-bottom:10px;">
+              <label style="font-size:0.75rem;">Select Candidate</label>
+              <select class="select" id="override-student-select" onchange="previewOverrideStudent()"></select>
+            </div>
+            <div id="override-preview-card" style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg-2);border-radius:10px;margin-bottom:12px;border:1px solid var(--border);">
+              <img id="override-img" src="assets/images/pbcoe-round-seal.png" style="width:42px;height:42px;border-radius:8px;object-fit:cover;border:1.5px solid #38bdf8;" onerror="this.src='https://ui-avatars.com/api/?name=PBCOE&background=1e293b&color=38bdf8'">
+              <div>
+                <div id="override-name" style="font-weight:700;font-size:0.9rem;">-</div>
+                <div id="override-prn" class="mono" style="font-size:0.75rem;color:var(--muted);">-</div>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label style="font-size:0.75rem;">Status</label>
+                <select class="select" id="override-status">
+                  <option value="Present">Present (Verified)</option>
+                  <option value="Excused (Official Leave)">Excused (Leave)</option>
+                  <option value="Medical Exemption">Medical Exemption</option>
+                  <option value="Absent">Absent</option>
+                </select>
+              </div>
+              <div class="field">
+                <label style="font-size:0.75rem;">Date</label>
+                <input type="date" class="input" id="override-date">
+              </div>
+            </div>
+            <button class="btn btn-accent" style="width:100%;" onclick="submitManualAttendance()">Record Override</button>
+            <p id="override-feedback" class="mono" style="font-size:0.78rem;color:#22c55e;margin-top:8px;display:none;"></p>
           </div>
         </div>
       </div>
@@ -186,146 +226,80 @@
         </div>
       </div>
 
-      <!-- TAB 3: MANUAL ATTENDANCE OVERRIDE -->
-      <div id="fac-tab-override" style="display:none;">
-        <div class="card reveal" style="max-width:640px;margin:0 auto;">
-          <h3 style="margin-bottom:1rem;color:#38bdf8;">Manual Attendance Entry / Override</h3>
-          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:18px;">Used for official leave permits, competition duties, or medical exemptions.</p>
-
-          <div class="field" style="margin-bottom:14px;">
-            <label>Select Student</label>
-            <select class="select" id="override-student-select" onchange="previewOverrideStudent()"></select>
-          </div>
-
-          <div id="override-preview-card" style="display:flex;align-items:center;gap:14px;padding:12px;background:#090d16;border-radius:12px;margin-bottom:16px;border:1px solid var(--border);">
-            <img id="override-img" src="" style="width:52px;height:52px;border-radius:10px;object-fit:cover;border:2px solid #38bdf8;">
-            <div>
-              <div id="override-name" style="font-weight:700;">-</div>
-              <div id="override-prn" class="mono" style="font-size:0.8rem;color:var(--muted);">-</div>
-            </div>
-          </div>
-
-          <div class="form-grid" style="margin-bottom:18px;">
-            <div class="field">
-              <label>Override Status</label>
-              <select class="select" id="override-status">
-                <option value="Present">Present (Biometric Verified)</option>
-                <option value="Excused (Official Leave)">Excused (Official Leave)</option>
-                <option value="Medical Exemption">Medical Exemption</option>
-                <option value="Absent">Absent</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Academic Date</label>
-              <input type="date" class="input" id="override-date" value="2026-10-26">
-            </div>
-          </div>
-
-          <button class="btn btn-accent" style="width:100%;" onclick="submitManualAttendance()">Submit Attendance Override</button>
-          <p id="override-feedback" class="mono" style="font-size:0.8rem;color:#22c55e;margin-top:10px;display:none;">✔ Attendance override recorded and synced to cloud!</p>
-        </div>
-      </div>
-
-      <!-- TAB 4: SETTINGS & THRESHOLDS -->
-      <div id="fac-tab-settings" style="display:none;">
-        <div class="card reveal" style="max-width:580px;margin:0 auto;">
-          <h3 style="margin-bottom:1.2rem;color:#38bdf8;">Faculty Console Configuration</h3>
-          
-          <div class="field" style="margin-bottom:16px;">
-            <label>Attendance Warning Threshold (%)</label>
-            <input type="number" class="input" id="cfg-threshold" value="75" min="50" max="95">
-            <span style="font-size:0.75rem;color:var(--muted);">Students below this percentage will be flagged as At-Risk on reports.</span>
-          </div>
-
-          <div class="field" style="margin-bottom:20px;">
-            <label>Supabase Cloud PostgreSQL Endpoint</label>
-            <input type="text" class="input" id="cfg-firebase" placeholder="https://vobyuijfocigsbahkvab.supabase.co" readonly style="opacity:0.8;">
-          </div>
-
-          <button class="btn btn-primary" style="width:100%;" onclick="saveAdminSettings()">Save Preferences</button>
-        </div>
-      </div>
-
-      <!-- TAB 5: NOTICE PUBLISHER -->
+      <!-- TAB 3: NOTICES & STUDENT DOCUMENTS -->
       <div id="fac-tab-notices" style="display:none;">
-        <div class="card reveal" style="max-width:700px;margin:0 auto 2rem;padding:26px;">
-          <h3 style="margin-top:0;">Publish Official Notice to Supabase Cloud</h3>
-          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.2rem;">Notices published here immediately sync across the Home Notice Board and Student Portal.</p>
-          
-          <div class="field" style="margin-bottom:14px;">
-            <label>Notice Headline / Title</label>
-            <input type="text" id="notice-pub-title" class="input" placeholder="e.g. 5th Semester NEP Sessional Exam Timetable">
-          </div>
+        <div class="grid-2" style="align-items:start;">
+          <div class="card reveal" style="padding:22px;">
+            <h3 style="margin-top:0;">Publish Official Notice</h3>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;">Broadcasts sync across Home Notice Board and Student Portal.</p>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-            <div class="field">
-              <label>Category</label>
-              <select id="notice-pub-cat" class="select">
-                <option value="Exam">Exam Schedule</option>
-                <option value="Lab">Lab Practical Submission</option>
-                <option value="Placement">Training &amp; Placement</option>
-                <option value="Event">Student Forum / Workshop</option>
-                <option value="General">General Academic Alert</option>
-              </select>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Notice Headline / Title</label>
+              <input type="text" id="notice-pub-title" class="input" placeholder="e.g. 5th Sem Sessional Exam Schedule">
             </div>
-            <div class="field">
-              <label>Target Audience</label>
-              <select id="notice-pub-target" class="select">
-                <option value="ALL">All Students &amp; Faculty</option>
-                <option value="STUDENTS">5th Sem Students Only</option>
-                <option value="FACULTY">Faculty Members</option>
-              </select>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div class="field">
+                <label>Category</label>
+                <select id="notice-pub-cat" class="select">
+                  <option value="Exam">Exam Schedule</option>
+                  <option value="Lab">Lab Practical</option>
+                  <option value="Placement">Placement</option>
+                  <option value="Event">Event / Workshop</option>
+                  <option value="General">General Alert</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Audience</label>
+                <select id="notice-pub-target" class="select">
+                  <option value="ALL">All Students &amp; Faculty</option>
+                  <option value="STUDENTS">5th Sem Students</option>
+                  <option value="FACULTY">Faculty</option>
+                </select>
+              </div>
             </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label>Notice Instructions</label>
+              <textarea id="notice-pub-content" class="textarea" rows="3" placeholder="Detailed instructions..."></textarea>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <input type="checkbox" id="notice-pub-pin" checked style="width:16px;height:16px;accent-color:#38bdf8;">
+              <label for="notice-pub-pin" style="margin:0;cursor:pointer;font-size:0.85rem;">Pin notice to top</label>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-primary" onclick="submitFacultyNotice()">Publish Notice 📌</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('notice-pub-title').value='';document.getElementById('notice-pub-content').value='';">Clear</button>
+            </div>
+            <div id="notice-pub-status" style="margin-top:10px;font-size:0.82rem;display:none;"></div>
           </div>
 
-          <div class="field" style="margin-bottom:14px;">
-            <label>Notice Content &amp; Instructions</label>
-            <textarea id="notice-pub-content" class="textarea" rows="4" placeholder="Detailed notification instructions for candidates..."></textarea>
+          <div class="card reveal" style="padding:22px;overflow-x:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:1rem;">
+              <div>
+                <h3 style="margin:0;">Student Document Queue</h3>
+                <p style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Verify assignments, bonafides, and leave letters.</p>
+              </div>
+              <button class="btn btn-sm btn-ghost" onclick="renderFacultyDocs()">↻ Refresh</button>
+            </div>
+            <table class="tbl" style="width:100%;font-size:0.84rem;">
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Candidate</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fac-docs-tbody"></tbody>
+            </table>
           </div>
-
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-            <input type="checkbox" id="notice-pub-pin" checked style="width:18px;height:18px;accent-color:#38bdf8;">
-            <label for="notice-pub-pin" style="margin:0;cursor:pointer;font-size:0.9rem;">Pin this notice to top of Portal feed</label>
-          </div>
-
-          <div style="display:flex;gap:10px;">
-            <button class="btn btn-primary" onclick="submitFacultyNotice()">Publish to Live Portal 📌</button>
-            <button class="btn btn-ghost" onclick="document.getElementById('notice-pub-title').value='';document.getElementById('notice-pub-content').value='';">Clear</button>
-          </div>
-          <div id="notice-pub-status" style="margin-top:12px;font-size:0.85rem;display:none;"></div>
         </div>
       </div>
 
-      <!-- TAB 6: SUBMITTED STUDENT DOCUMENTS -->
-      <div id="fac-tab-docs" style="display:none;">
-        <div class="card reveal" style="margin-bottom:2rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.2rem;">
-            <div>
-              <h3 style="margin:0;">Candidate Document Submissions &amp; Verification</h3>
-              <p style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Review student assignments, bonafide requests, and medical documents.</p>
-            </div>
-            <button class="btn btn-sm btn-ghost" onclick="renderFacultyDocs()">↻ Refresh Queue</button>
-          </div>
-
-          <table class="tbl" style="width:100%;">
-            <thead>
-              <tr>
-                <th>Document Title</th>
-                <th>Candidate PRN</th>
-                <th>Category</th>
-                <th>Submission Date</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="fac-docs-tbody">
-              <!-- Populated dynamically -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TAB: DEPARTMENT MESSENGER (WHATSAPP WEB) -->
+      <!-- TAB 4: DEPARTMENT MESSENGER (WHATSAPP WEB) -->
       <div id="fac-tab-wa" style="display:none;margin-bottom:2rem;">
         <div class="card reveal" style="padding:0;overflow:hidden;background:#0b141a;border:1px solid rgba(56,189,248,0.25);border-radius:16px;">
           <!-- Main WhatsApp App Container -->
@@ -338,9 +312,7 @@
                   <span style="font-weight:700;font-size:0.85rem;" id="wa-fac-my-name">Dr. Pravin B. Pokle (HOD)</span>
                 </div>
                 <div class="wa-header-actions">
-                  <button class="wa-icon-btn" title="Status" onclick="alert('Faculty Status: In Department / Office')">⭕</button>
                   <button class="wa-icon-btn" title="New Chat" onclick="document.getElementById('wa-fac-search-input').focus()">💬</button>
-                  <button class="wa-icon-btn" title="Menu">⋮</button>
                 </div>
               </div>
 
@@ -375,12 +347,6 @@
                     <div class="wa-header-status" id="wa-header-status">online</div>
                   </div>
                 </div>
-                <div class="wa-header-actions">
-                  <button class="wa-icon-btn" title="Voice Call" onclick="window.PBCOE_WA.startCall('voice')">📞</button>
-                  <button class="wa-icon-btn" title="Video Call" onclick="window.PBCOE_WA.startCall('video')">📹</button>
-                  <button class="wa-icon-btn" title="Search messages">🔍</button>
-                  <button class="wa-icon-btn" title="Menu">⋮</button>
-                </div>
               </div>
 
               <!-- Messages Scroll View -->
@@ -399,188 +365,59 @@
               <div class="wa-emoji-drawer" id="wa-emoji-drawer">
                 <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('👍')">👍</button>
                 <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('❤️')">❤️</button>
-                <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('😂')">😂</button>
                 <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('👏')">👏</button>
-                <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('🔥')">🔥</button>
                 <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('📄')">📄</button>
-                <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('⚡')">⚡</button>
-                <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('🔬')">🔬</button>
                 <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('✅')">✅</button>
                 <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('🎓')">🎓</button>
-                <button type="button" class="wa-emoji-item" onclick="window.PBCOE_WA.insertEmoji('💻')">💻</button>
               </div>
 
               <!-- Input Bar -->
               <div class="wa-chat-input-bar">
                 <button type="button" class="wa-icon-btn" title="Emojis" onclick="window.PBCOE_WA.toggleEmojiDrawer()">😀</button>
-                <label for="wa-file-input" class="wa-icon-btn" title="Attach Image or Document" style="cursor:pointer;margin:0;">
-                  📎
-                </label>
+                <label for="wa-file-input" class="wa-icon-btn" title="Attach Image or Document" style="cursor:pointer;margin:0;">📎</label>
                 <input type="file" id="wa-file-input" style="display:none;" accept="image/*,.pdf,.doc,.docx" onchange="window.PBCOE_WA.handleFileInput(event)">
-                
                 <div class="wa-input-wrap">
-                  <input type="text" id="wa-msg-input" class="wa-msg-input" placeholder="Type a message to student or cohort..." onkeydown="if(event.key==='Enter') window.PBCOE_WA.sendMessage()">
+                  <input type="text" id="wa-msg-input" class="wa-msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') window.PBCOE_WA.sendMessage()">
                 </div>
-                
-                <button type="button" class="wa-send-btn" title="Send" onclick="window.PBCOE_WA.sendMessage()">
-                  ➔
-                </button>
+                <button type="button" class="wa-send-btn" title="Send" onclick="window.PBCOE_WA.sendMessage()">➔</button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB: BIOMETRIC TELEMETRY & HARDWARE DIAGNOSTICS -->
-      <div id="fac-tab-telemetry" style="display:none;margin-bottom:2rem;">
-        <div class="grid-3" style="gap:1.2rem;margin-bottom:1.5rem;">
-          <div class="card" style="background:var(--glass-strong);border:1px solid rgba(56,189,248,0.3);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="pill ok" style="font-size:0.7rem;">NODE 01: ESP32-WROOM</span>
-              <span class="mono" style="font-size:0.75rem;color:#22c55e;">● CONNECTED</span>
+      <!-- TAB 5: CLOUD LOGS & SETTINGS -->
+      <div id="fac-tab-settings" style="display:none;margin-bottom:2rem;">
+        <div class="grid-2" style="align-items:start;margin-bottom:1.5rem;">
+          <div class="card reveal">
+            <h3 style="margin:0 0 1rem;color:var(--blue);">Console Configuration</h3>
+            <div class="field" style="margin-bottom:14px;">
+              <label>Attendance Threshold (%)</label>
+              <input type="number" class="input" id="cfg-threshold" value="75" min="50" max="95">
+              <span style="font-size:0.75rem;color:var(--muted);">Students below this % appear on the Shortfall / Debarment list.</span>
             </div>
-            <h4 style="margin:4px 0 2px;">ESP32 NodeMCU-32S</h4>
-            <div class="mono" style="font-size:0.8rem;color:var(--muted);line-height:1.5;">
-              IP: <code>192.168.1.142</code><br>
-              MAC: <code>24:6F:28:B4:7A:1C</code><br>
-              WiFi RSSI: <strong style="color:#22c55e;">-52 dBm (Excellent)</strong><br>
-              Free Heap: <code>284,912 Bytes</code>
+            <div class="field" style="margin-bottom:16px;">
+              <label>Supabase Cloud Endpoint</label>
+              <input type="text" class="input" id="cfg-firebase" readonly style="opacity:0.8;">
             </div>
-            <button class="btn btn-sm btn-ghost" onclick="testNodePing()" style="margin-top:12px;width:100%;">⚡ Ping Node (<span id="node-ping-val">12ms</span>)</button>
+            <div id="cfg-feedback" style="display:none;font-size:0.82rem;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="saveAdminSettings()">Save Threshold</button>
+              <button class="btn btn-ghost" onclick="exportAttendanceCsv()">📥 Export Cohort CSV</button>
+            </div>
           </div>
 
-          <div class="card" style="background:var(--glass-strong);border:1px solid rgba(56,189,248,0.3);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="pill ok" style="font-size:0.7rem;">UART TTL: 57600 BAUD</span>
-              <span class="mono" style="font-size:0.75rem;color:#38bdf8;">500 DPI FTIR</span>
+          <div class="card reveal" style="overflow-x:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:1.05rem;">Recent Cloud Biometric Logs</h3>
+              <button class="btn btn-sm btn-ghost" onclick="renderTelemetryLogs()">↻ Refresh</button>
             </div>
-            <h4 style="margin:4px 0 2px;">R307 Optical Sensor</h4>
-            <div class="mono" style="font-size:0.8rem;color:var(--muted);line-height:1.5;">
-              Pre-Header: <code>0xEF01 (Standard)</code><br>
-              Capacity: <code>1,000 Fingerprint Templates</code><br>
-              Allocated: <strong style="color:#38bdf8;">65 Cohort Templates</strong><br>
-              Prism Status: <span style="color:#22c55e;">CLEAN &amp; READY</span>
-            </div>
-            <button class="btn btn-sm btn-primary" onclick="testOpticalRing()" style="margin-top:12px;width:100%;">💡 Test Blue Optical Ring</button>
-          </div>
-
-          <div class="card" style="background:var(--glass-strong);border:1px solid rgba(56,189,248,0.3);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="pill ok" style="font-size:0.7rem;">SUPABASE POSTGRESQL</span>
-              <span class="mono" style="font-size:0.75rem;color:#22c55e;">REALTIME STREAM</span>
-            </div>
-            <h4 style="margin:4px 0 2px;">Serverless Cloud Bus</h4>
-            <div class="mono" style="font-size:0.8rem;color:var(--muted);line-height:1.5;">
-              Sync Latency: <strong style="color:#22c55e;">&lt; 350ms</strong><br>
-              WebSocket Replication: <code>ENABLED</code><br>
-              Cloud Table: <code>attendance_logs</code><br>
-              Software License: <strong style="color:#22c55e;">₹0.00 (Free Tier)</strong>
-            </div>
-            <button class="btn btn-sm btn-ghost" onclick="exportAttendanceCsv()" style="margin-top:12px;width:100%;">📥 Export Audit Ledger (.CSV)</button>
-          </div>
-        </div>
-
-        <!-- Real-Time Audit Log Table -->
-        <div class="card reveal" style="padding:20px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-            <div>
-              <h3 style="margin:0;font-size:1.1rem;">Biometric Telemetry Live Audit Stream</h3>
-              <p style="margin:2px 0 0;font-size:0.8rem;color:var(--muted);">Hardware event log verifying each optical minutiae scan, timestamp, and slot ID.</p>
-            </div>
-            <span class="pill ok" style="font-size:0.75rem;">● HARDWARE RECEIVING (<span id="telemetry-log-count">10</span> EVENTS)</span>
-          </div>
-          <div style="overflow-x:auto;">
-            <table class="tbl" style="width:100%;font-size:0.85rem;">
+            <table class="tbl" style="width:100%;font-size:0.82rem;">
               <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Candidate</th>
-                  <th>PRN</th>
-                  <th>R307 Slot</th>
-                  <th>Lecture Slot</th>
-                  <th>Match Result</th>
-                  <th>Scan Time</th>
-                </tr>
+                <tr><th>Time</th><th>Candidate</th><th>Slot</th><th>Status</th></tr>
               </thead>
-              <tbody id="telemetry-log-tbody" class="mono">
-                <!-- Dynamically generated logs -->
-              </tbody>
+              <tbody id="telemetry-log-tbody"></tbody>
             </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB: AT-RISK & DEBARMENT NOTICE GENERATOR -->
-      <div id="fac-tab-debarment" style="display:none;margin-bottom:2rem;">
-        <div class="card reveal" style="padding:22px;margin-bottom:1.5rem;background:linear-gradient(135deg,rgba(239,68,68,0.08),rgba(15,23,42,0.6));border:1px solid rgba(239,68,68,0.3);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-            <div>
-              <h3 style="margin:0;color:#f87171;display:flex;align-items:center;gap:8px;">
-                <span>⚠️</span> NEP 2020 Debarment &amp; Attendance Warning Center
-              </h3>
-              <p style="margin:3px 0 0;font-size:0.82rem;color:var(--muted);">
-                Official monitoring for candidates falling below the mandatory 75% attendance threshold.
-              </p>
-            </div>
-            <button class="btn btn-sm btn-ghost" onclick="renderDebarmentList()" style="color:#f87171;border-color:rgba(239,68,68,0.3);">
-              ↻ Refresh Risk Roster
-            </button>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table class="tbl" style="width:100%;">
-              <thead>
-                <tr>
-                  <th>Candidate Name</th>
-                  <th>PRN Number</th>
-                  <th>Current ATT</th>
-                  <th>Shortfall (Deficit)</th>
-                  <th>Lectures Needed for 75%</th>
-                  <th>Official Action</th>
-                </tr>
-              </thead>
-              <tbody id="debarment-tbody">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 7: PLAY-TOGETHER GAMES LAUNCHER -->
-      <div id="fac-tab-games" style="display:none;">
-        <div class="featured-card reveal" style="margin-bottom:2rem;">
-          <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.4rem;">
-            <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#eab308,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
-              🎮
-            </div>
-            <div>
-              <h3 style="margin:0;font-size:1.25rem;color:var(--fg);">In-Class Interactive Games &amp; Dual-Player Challenges</h3>
-              <p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">Host rapid Boolean logic speed duels or co-op frequency alignment during lectures or laboratory sessions!</p>
-            </div>
-          </div>
-
-          <div class="grid-3" style="gap:1.2rem;">
-            <div class="card" style="text-align:center;">
-              <div class="icon-chip" style="margin:0 auto 10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);">⚡</div>
-              <h4 style="margin:0 0 6px;">2-Player Logic Duel</h4>
-              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Head-to-head split keyboard speed battle on truth tables. First to 10 points wins!</p>
-              <a href="games.html?tab=duel" class="btn btn-primary btn-sm" style="width:100%;">Launch Duel ⚡</a>
-            </div>
-
-            <div class="card" style="text-align:center;">
-              <div class="icon-chip y" style="margin:0 auto 10px;">🤝</div>
-              <h4 style="margin:0 0 6px;">Co-Op Frequency Sync</h4>
-              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Two students team up: one tunes carrier frequency, one shifts phase angle to lock waveform.</p>
-              <a href="games.html?tab=coop" class="btn btn-accent btn-sm" style="width:100%;">Launch Co-Op 🤝</a>
-            </div>
-
-            <div class="card" style="text-align:center;">
-              <div class="icon-chip b" style="margin:0 auto 10px;">⚙</div>
-              <h4 style="margin:0 0 6px;">5th Sem Embedded Challenge</h4>
-              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Timer 1 baud rate math, ESP32 GPIO bitmasking, and R307 packet frame decoders.</p>
-              <a href="games.html?tab=embedded" class="btn btn-ghost btn-sm" style="width:100%;">Launch Embedded ⚙</a>
-            </div>
           </div>
         </div>
       </div>
@@ -594,9 +431,11 @@ let facultyStudents = [];
 let activeTimetable = {};
 
 async function initFacultyConsole() {
+  if (!window.PBCOE) return;
+  await window.PBCOE.init();
+
   const user = window.PBCOE.getCurrentUser();
   if (!user || user.role !== 'admin') {
-    // Show gate
     document.getElementById("admin-gate").style.display = "block";
     document.getElementById("admin-content").style.display = "none";
     return;
@@ -605,13 +444,26 @@ async function initFacultyConsole() {
   document.getElementById("admin-gate").style.display = "none";
   document.getElementById("admin-content").style.display = "block";
 
-  if (user && user.data && user.data.name) {
+  if (user.data && user.data.name) {
     document.getElementById("fac-console-title").innerText = user.data.name;
     document.getElementById("fac-console-sub").innerText = `${user.data.designation || 'FACULTY'} · PBCOE NAGPUR`;
   }
 
   facultyStudents = window.PBCOE.getStudents();
   activeTimetable = window.PBCOE.getTimetable();
+
+  const enrolledStat = document.getElementById("stat-enrolled-fac");
+  if (enrolledStat) enrolledStat.innerText = facultyStudents.filter(s => s.enrolled).length;
+
+  const dateInput = document.getElementById("override-date");
+  if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().split("T")[0];
+
+  const settings = window.PBCOE.getSettings ? window.PBCOE.getSettings() : { attendanceThreshold: 75 };
+  const thrInput = document.getElementById("cfg-threshold");
+  if (thrInput) thrInput.value = settings.attendanceThreshold || 75;
+
+  const cfgSupabase = document.getElementById("cfg-firebase");
+  if (cfgSupabase) cfgSupabase.value = window.PBCOE.getSupabaseUrl();
 
   renderFacultyRoster(facultyStudents);
   populateOverrideDropdown(facultyStudents);
@@ -625,154 +477,113 @@ async function initFacultyConsole() {
     window.PBCOE_WA.init();
     const facName = document.getElementById("wa-fac-my-name");
     const facAvatar = document.getElementById("wa-fac-my-avatar");
-    if (user && user.data) {
+    if (user.data) {
       if (facName) facName.innerText = user.data.name;
       if (facAvatar && user.data.image) facAvatar.src = user.data.image;
     }
   }
-
-  const cfgSupabase = document.getElementById("cfg-firebase");
-  if (cfgSupabase) cfgSupabase.value = window.PBCOE.getSupabaseUrl();
 }
 
 function submitGateLogin() {
-  const u = document.getElementById("gate-user").value;
-  const p = document.getElementById("gate-pass").value;
+  const u = (document.getElementById("gate-user").value || "").trim();
+  const p = (document.getElementById("gate-pass").value || "").trim();
   const res = window.PBCOE.loginAdmin(u, p);
   const err = document.getElementById("gate-err");
   if (res.success) {
-    err.style.display = "none";
+    if (err) err.style.display = "none";
     initFacultyConsole();
-    window.PBCOE_AUTH.updateNavUser();
-  } else {
+    if (window.PBCOE_AUTH) window.PBCOE_AUTH.updateNavUser();
+  } else if (err) {
     err.style.display = "block";
     err.innerText = res.message;
   }
 }
 
 function switchFacTab(tab) {
-  ['roster', 'wa', 'docs', 'telemetry', 'debarment', 'timetable', 'override', 'notices', 'games', 'settings'].forEach(t => {
+  ['roster', 'timetable', 'notices', 'wa', 'settings'].forEach(t => {
     const el = document.getElementById(`fac-tab-${t}`);
     const btn = document.getElementById(`btn-fac-${t}`);
     if (el) el.style.display = (t === tab) ? 'block' : 'none';
     if (btn) btn.className = "btn btn-sm " + (t === tab ? 'btn-primary' : 'btn-ghost');
   });
-  if (tab === 'docs') renderFacultyDocs();
+  if (tab === 'notices') renderFacultyDocs();
   if (tab === 'wa' && window.PBCOE_WA) window.PBCOE_WA.init();
-  if (tab === 'telemetry') renderTelemetryLogs();
-  if (tab === 'debarment') renderDebarmentList();
+  if (tab === 'settings') renderTelemetryLogs();
 }
 
 function renderFacultyDocs() {
   const tbody = document.getElementById("fac-docs-tbody");
   if (!tbody) return;
-  const docs = JSON.parse(localStorage.getItem("pbcoe_student_docs") || "[]");
+  const docs = window.PBCOE.getDocuments ? window.PBCOE.getDocuments() : [];
   if (docs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">No student document submissions pending in queue.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">No student document submissions in queue.</td></tr>';
     return;
   }
-  tbody.innerHTML = docs.map((d, i) => `
-    <tr>
-      <td><strong>${d.title}</strong><br><small style="color:var(--muted);">${d.fileName || 'Doc'} (${d.fileSize || 'Standard'})</small></td>
-      <td class="mono"><strong>${d.prn || '24121227'}</strong><br><small style="color:var(--muted);">${d.studentName || 'Yuvraj Lokhande'}</small></td>
-      <td><span class="pill mid">${d.type}</span></td>
-      <td>${d.date}</td>
-      <td><span class="pill ${(d.status || '').includes('VERIFIED') ? 'ok' : 'mid'}">${d.status}</span></td>
-      <td>
-        <button class="btn btn-sm btn-ghost" onclick="window.PBCOE_DOCS.openViewer(${i})" style="padding:3px 8px;font-size:0.75rem;">View 📄</button>
-        <button class="btn btn-sm btn-primary" onclick="window.PBCOE_DOCS.verifyDocument(${i})" style="padding:3px 8px;font-size:0.75rem;">Verify ✓</button>
-      </td>
-    </tr>
-  `).join("");
-}
-
-function testNodePing() {
-  const val = document.getElementById("node-ping-val");
-  if (val) val.innerText = "pinging...";
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.1, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.12);
-  } catch(e) {}
-  setTimeout(() => {
-    const ms = Math.floor(8 + Math.random() * 8);
-    if (val) val.innerText = `${ms}ms (OK)`;
-    alert(`⚡ NodeMCU-32S Pong: ${ms}ms response. Firmware heartbeat verified!`);
-  }, 350);
-}
-
-function testOpticalRing() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(520, ctx.currentTime);
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.3);
-  } catch(e) {}
-  alert("💡 R307 FTIR Optical Sensor LED Test Command Sent!\nBlue light ring illuminated steady for 3000ms. CCD sensor array calibrated.");
-}
-
-function renderTelemetryLogs() {
-  const tbody = document.getElementById("telemetry-log-tbody");
-  if (!tbody) return;
-  const recentStudents = (facultyStudents && facultyStudents.length > 0) ? facultyStudents.slice(0, 8) : window.PBCOE.getStudents().slice(0, 8);
-  const now = Date.now();
-  
-  tbody.innerHTML = recentStudents.map((s, idx) => {
-    const t = new Date(now - (idx * 340000 + 45000)).toLocaleTimeString();
-    const sName = window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
-    const sPrn = window.PBCOE.formatShortPrn ? window.PBCOE.formatShortPrn(s.prn) : s.prn;
-    const slot = s.fingerprint_id || s.id;
+  tbody.innerHTML = docs.map(d => {
+    const isVerified = (d.status || '').includes('VERIFIED');
     return `
       <tr>
-        <td style="color:var(--muted);">${t}</td>
-        <td><strong>${sName}</strong></td>
-        <td><span style="color:var(--accent);">${sPrn}</span> (${s.prn})</td>
-        <td><span class="pill ok" style="font-size:0.7rem;">Slot #${slot}</span></td>
-        <td>Slot #${(idx % 4) + 1} (${['Embedded Systems', 'DSP Lab', 'Microcontrollers', 'Control Systems'][idx % 4]})</td>
-        <td><span style="color:#22c55e;font-weight:700;">CONFIRMED (MATCH &gt; 96)</span></td>
-        <td>${(210 + (idx * 15))}ms</td>
+        <td><strong>${d.title}</strong><br><small style="color:var(--muted);">${d.fileName || 'Doc'} (${d.type})</small></td>
+        <td class="mono"><strong>${d.prn || '-'}</strong><br><small style="color:var(--muted);">${d.studentName || '-'}</small></td>
+        <td><span class="pill ${isVerified ? 'ok' : 'mid'}">${isVerified ? 'VERIFIED ✓' : 'PENDING ⏳'}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm btn-ghost" onclick="window.PBCOE_DOCS.openViewer('${d.id}')" style="padding:3px 8px;font-size:0.75rem;">View</button>
+          ${!isVerified ? `<button class="btn btn-sm btn-primary" onclick="window.PBCOE_DOCS.verifyDocument('${d.id}')" style="padding:3px 8px;font-size:0.75rem;">Verify ✓</button>` : ''}
+        </td>
       </tr>
     `;
   }).join("");
 }
 
+function renderTelemetryLogs() {
+  const tbody = document.getElementById("telemetry-log-tbody");
+  const cloudEl = document.getElementById("fac-cloud-status");
+  if (!tbody) return;
+
+  window.PBCOE.pollAttendance((records, cloudState) => {
+    if (cloudEl && cloudState) {
+      cloudEl.innerText = cloudState.status === "online" ? "ONLINE" : (cloudState.status === "offline" ? "OFFLINE" : "ERROR");
+      cloudEl.style.color = cloudState.status === "online" ? "#22c55e" : "#f59e0b";
+    }
+    if (!records || records.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--muted);">No recent attendance logs returned from cloud.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.slice(0, 12).map(r => {
+      const t = r.created_at ? new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
+      const ok = r.status === "Present" || r.status === "OK";
+      return `
+        <tr>
+          <td class="mono" style="color:var(--muted);">${t}</td>
+          <td><strong>${r.student_name || 'Unknown'}</strong><br><small style="color:var(--muted);">${r.prn || 'N/A'}</small></td>
+          <td class="mono">${r.fingerprint_id ? '#' + r.fingerprint_id : '-'}</td>
+          <td><span class="pill ${ok ? 'ok' : 'bad'}" style="font-size:0.72rem;">${r.status || 'Logged'}</span></td>
+        </tr>
+      `;
+    }).join("");
+  });
+}
+
 function renderDebarmentList() {
   const tbody = document.getElementById("debarment-tbody");
   if (!tbody) return;
-  const list = facultyStudents.filter(s => s.attendance_percentage < 75);
+  const threshold = (window.PBCOE.getSettings ? window.PBCOE.getSettings().attendanceThreshold : 75) || 75;
+  const list = facultyStudents.filter(s => s.attendance_percentage < threshold);
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:#22c55e;">🎉 All 65 cohort candidates currently satisfy the mandatory 75% attendance threshold!</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:18px;color:#22c55e;">All 65 students meet the ${threshold}% attendance requirement.</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map(s => {
     const sName = window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
     const sPrn = window.PBCOE.formatShortPrn ? window.PBCOE.formatShortPrn(s.prn) : s.prn;
-    const deficit = (75 - s.attendance_percentage).toFixed(1);
-    // formula: needed = ceil((0.75 * total - present) / 0.25) ~ ceil(deficit / 2)
-    const needed = Math.max(3, Math.ceil(deficit * 1.6));
     return `
       <tr>
-        <td><strong>${sName}</strong><br><small style="color:var(--muted);">${s.name}</small></td>
-        <td class="mono"><span style="color:var(--accent);">${sPrn}</span> (${s.prn})</td>
+        <td><strong>${sName}</strong></td>
+        <td class="mono">${sPrn}</td>
         <td><span class="pill bad" style="font-weight:700;">${s.attendance_percentage}%</span></td>
-        <td style="color:#f87171;font-weight:700;">-${deficit}%</td>
-        <td><span class="pill mid" style="font-weight:700;">${needed} Consecutive Lectures</span></td>
         <td>
           <button class="btn btn-sm btn-ghost" onclick="generateWarningLetter('${s.prn}')" style="color:#f87171;border-color:rgba(239,68,68,0.3);padding:3px 8px;font-size:0.75rem;">
-            ⚠️ Issue Notice
+            ⚠️ Notice
           </button>
         </td>
       </tr>
@@ -783,20 +594,14 @@ function renderDebarmentList() {
 function generateWarningLetter(prn) {
   const s = window.PBCOE.getStudentByPrn(prn);
   if (!s) return;
-  const sName = window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
+  const threshold = (window.PBCOE.getSettings ? window.PBCOE.getSettings().attendanceThreshold : 75) || 75;
   alert(
-    `===================================================\n` +
-    `PRIYADARSHINI BHAGWATI COLLEGE OF ENGINEERING, NAGPUR\n` +
-    `DEPARTMENT OF ELECTRONICS & TELECOMMUNICATION (EN 4177)\n` +
-    `---------------------------------------------------\n` +
-    `OFFICIAL DEBARMENT WARNING NOTICE (NEP 2020 · SEM 5)\n\n` +
-    `To: Candidate ${s.name} (PRN: ${s.prn})\n` +
-    `Current Attendance: ${s.attendance_percentage}% (Required: 75.0%)\n` +
-    `Notice Reference: PBCOE/ETC/2026/WARN-${s.prn}\n\n` +
-    `Notice: You are hereby advised that your biometric attendance record falls below the mandatory 75% threshold prescribed by RTM Nagpur University & AICTE regulations. Failure to improve will lead to debarment from Semester 5 examinations.\n\n` +
-    `Signed,\n` +
-    `Dr. Pravin B. Pokle (HOD, ETC) & Mr. Suhas D. Kakde (Academic Coordinator)\n` +
-    `===================================================`
+    `PBCOE NAGPUR · ETC DEPARTMENT (EN 4177)\n` +
+    `ATTENDANCE WARNING NOTICE\n` +
+    `--------------------------------------\n` +
+    `Student: ${s.name} (PRN: ${s.prn})\n` +
+    `Current Attendance: ${s.attendance_percentage}% (Required: ${threshold}%)\n` +
+    `Ref: PBCOE/ETC/2026/WARN-${s.prn}`
   );
 }
 
@@ -807,53 +612,53 @@ async function submitFacultyNotice() {
   const target = document.getElementById("notice-pub-target").value;
   const pinned = document.getElementById("notice-pub-pin").checked;
   const stat = document.getElementById("notice-pub-status");
-  if (!title || !content) {
-    alert("Please enter both notice headline and instructions.");
-    return;
-  }
+
   const user = window.PBCOE.getCurrentUser();
   const author = (user && user.data && user.data.name) || "Dr. Pravin B. Pokle (HOD, ETC)";
   const res = await window.PBCOE.postNotice({
     title, content, category, target_audience: target, pinned, author
   });
-  if (res && res.success) {
+  if (stat) {
     stat.style.display = "block";
-    stat.className = "pill ok";
-    stat.innerText = "✔ Notice successfully published to Supabase Cloud!";
-    document.getElementById("notice-pub-title").value = "";
-    document.getElementById("notice-pub-content").value = "";
-    setTimeout(() => { stat.style.display = "none"; }, 4000);
-  } else {
-    stat.style.display = "block";
-    stat.className = "pill bad";
-    stat.innerText = "✖ Could not publish notice. Check Supabase connection.";
+    if (res && res.success) {
+      stat.className = "pill ok";
+      stat.innerText = "✔ Notice published to Supabase Cloud!";
+      document.getElementById("notice-pub-title").value = "";
+      document.getElementById("notice-pub-content").value = "";
+      setTimeout(() => { stat.style.display = "none"; }, 4000);
+    } else {
+      stat.className = "pill bad";
+      stat.innerText = "✖ " + ((res && res.message) || "Could not publish notice.");
+    }
   }
 }
 
 function renderFacultyRoster(list) {
   const tbody = document.getElementById("fac-roster-tbody");
+  if (!tbody) return;
+  const threshold = (window.PBCOE.getSettings ? window.PBCOE.getSettings().attendanceThreshold : 75) || 75;
   tbody.innerHTML = list.map(s => {
-    const isRisk = s.attendance_percentage < 75;
+    const isRisk = s.attendance_percentage < threshold;
     const shortName = window.PBCOE && window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
     const shortPrn = window.PBCOE && window.PBCOE.formatShortPrn ? window.PBCOE.formatShortPrn(s.prn) : s.prn;
     return `
       <tr>
         <td>
-          <img src="${s.image}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=1e293b&color=38bdf8'">
+          <img src="${s.image}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=1e293b&color=38bdf8'">
         </td>
-        <td><strong>${shortName}</strong><br><small style="color:var(--muted);font-size:0.75rem;">${s.name}</small></td>
-        <td class="mono"><span style="color:var(--accent);font-weight:700;">${shortPrn}</span> <span style="font-size:0.75rem;color:var(--muted);">(${s.prn})</span></td>
-        <td>${s.branch} · ${s.year}</td>
+        <td><strong>${shortName}</strong><br><small style="color:var(--muted);font-size:0.74rem;">${s.name}</small></td>
+        <td class="mono"><span style="color:var(--accent);font-weight:700;">${shortPrn}</span> <span style="font-size:0.74rem;color:var(--muted);">(${s.prn})</span></td>
+        <td>${s.year || 'SY'}</td>
         <td>
-          <span class="pill ${isRisk ? 'bad' : 'ok'}">${s.attendance_percentage}% ${isRisk ? '⚠️ AT RISK' : 'NORMAL'}</span>
+          <span class="pill ${isRisk ? 'bad' : 'ok'}">${s.attendance_percentage}% ${isRisk ? '⚠️ SHORTFALL' : 'ELIGIBLE'}</span>
         </td>
         <td>
           ${s.enrolled ? `
-            <span class="pill ok" style="font-size:0.68rem;padding:2px 8px;margin-right:6px;">✅ Slot #${s.fingerprint_id || s.id}</span>
-            <a href="attendance.html?enroll=${s.prn}" class="btn btn-sm btn-ghost" style="padding:3px 8px;font-size:0.75rem;">Manage 🪪</a>
+            <span class="pill ok" style="font-size:0.68rem;padding:2px 8px;margin-right:6px;">Slot #${s.fingerprint_id || s.id}</span>
+            <a href="attendance.html?enroll=${s.prn}" class="btn btn-sm btn-ghost" style="padding:3px 8px;font-size:0.75rem;">Manage</a>
           ` : `
-            <span class="pill mid" style="font-size:0.68rem;padding:2px 8px;margin-right:6px;">⏳ Not Enrolled</span>
-            <a href="attendance.html?enroll=${s.prn}" class="btn btn-sm btn-primary" style="padding:3px 10px;font-size:0.75rem;">+ Enroll 🪪</a>
+            <span class="pill mid" style="font-size:0.68rem;padding:2px 8px;margin-right:6px;">Pending</span>
+            <a href="attendance.html?enroll=${s.prn}" class="btn btn-sm btn-primary" style="padding:3px 10px;font-size:0.75rem;">+ Enroll</a>
           `}
         </td>
       </tr>
@@ -864,15 +669,18 @@ function renderFacultyRoster(list) {
 function facFilter() {
   const q = document.getElementById("fac-search").value.toLowerCase();
   const filterType = document.getElementById("roster-filter-badge").value;
+  const threshold = (window.PBCOE.getSettings ? window.PBCOE.getSettings().attendanceThreshold : 75) || 75;
   let filtered = facultyStudents.filter(s => s.name.toLowerCase().includes(q) || s.prn.includes(q));
-  if (filterType === 'risk') filtered = filtered.filter(s => s.attendance_percentage < 75);
-  else if (filterType === 'regular') filtered = filtered.filter(s => s.attendance_percentage >= 75);
+  if (filterType === 'risk') filtered = filtered.filter(s => s.attendance_percentage < threshold);
+  else if (filterType === 'regular') filtered = filtered.filter(s => s.attendance_percentage >= threshold);
   renderFacultyRoster(filtered);
 }
 
 function updateRiskCount() {
-  const count = facultyStudents.filter(s => s.attendance_percentage < 75).length;
-  document.getElementById("stat-at-risk").innerText = count;
+  const threshold = (window.PBCOE.getSettings ? window.PBCOE.getSettings().attendanceThreshold : 75) || 75;
+  const count = facultyStudents.filter(s => s.attendance_percentage < threshold).length;
+  const el = document.getElementById("stat-at-risk");
+  if (el) el.innerText = count;
 }
 
 // Timetable Operations
@@ -880,6 +688,7 @@ function renderTimetableDay() {
   const day = document.getElementById("tt-view-day").value;
   const slots = activeTimetable[day] || [];
   const tbody = document.getElementById("tt-day-tbody");
+  if (!tbody) return;
 
   if (slots.length === 0) {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--muted);">No lectures scheduled for this day.</td></tr>';
@@ -904,34 +713,38 @@ function saveTimetableSlot() {
   const subject = document.getElementById("slot-subject").value.trim();
   const room = document.getElementById("slot-room").value.trim();
   const faculty = document.getElementById("slot-faculty").value.trim();
+  const fb = document.getElementById("slot-save-feedback");
 
-  if (!subject || !room) {
-    alert("Please fill Course Name and Room/Lab!");
+  if (!subject || subject.length < 2 || !room) {
+    if (fb) {
+      fb.style.display = "block";
+      fb.style.color = "#f87171";
+      fb.innerText = "✖ Please enter both Course Name and Room / Lab.";
+    }
     return;
   }
 
   if (!activeTimetable[day]) activeTimetable[day] = [];
-  
-  // Replace if same time slot exists, otherwise add
   const existingIdx = activeTimetable[day].findIndex(x => x.time === time);
-  const newEntry = { time, subject, room, faculty: faculty || "Prof. R. Saxena" };
+  const newEntry = { time, subject, room, faculty: faculty || "Mr. Suhas D. Kakde" };
 
   if (existingIdx >= 0) {
     activeTimetable[day][existingIdx] = newEntry;
   } else {
     activeTimetable[day].push(newEntry);
   }
+  activeTimetable[day].sort((a, b) => a.time.localeCompare(b.time));
 
-  // Sort by time
-  activeTimetable[day].sort((a,b) => a.time.localeCompare(b.time));
-
-  window.PBCOE.saveTimetable(activeTimetable);
+  const res = window.PBCOE.saveTimetable(activeTimetable);
   document.getElementById("tt-view-day").value = day;
   renderTimetableDay();
 
-  const fb = document.getElementById("slot-save-feedback");
-  fb.style.display = "block";
-  setTimeout(() => fb.style.display = "none", 3000);
+  if (fb) {
+    fb.style.display = "block";
+    fb.style.color = res && !res.success ? "#f87171" : "#22c55e";
+    fb.innerText = res && !res.success ? ("✖ " + res.message) : "✔ Timetable updated and saved!";
+    setTimeout(() => fb.style.display = "none", 3000);
+  }
 }
 
 function deleteSlot(day, idx) {
@@ -945,6 +758,7 @@ function deleteSlot(day, idx) {
 // Override Operations
 function populateOverrideDropdown(list) {
   const sel = document.getElementById("override-student-select");
+  if (!sel) return;
   sel.innerHTML = list.map(s => {
     const sName = window.PBCOE && window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
     const sPrn = window.PBCOE && window.PBCOE.formatShortPrn ? window.PBCOE.formatShortPrn(s.prn) : s.prn;
@@ -954,35 +768,68 @@ function populateOverrideDropdown(list) {
 }
 
 function previewOverrideStudent() {
-  const prn = document.getElementById("override-student-select").value;
+  const sel = document.getElementById("override-student-select");
+  if (!sel) return;
+  const prn = sel.value;
   const s = window.PBCOE.getStudentByPrn(prn);
   if (s) {
     const sName = window.PBCOE && window.PBCOE.formatShortName ? window.PBCOE.formatShortName(s.name) : s.name;
     const sPrn = window.PBCOE && window.PBCOE.formatShortPrn ? window.PBCOE.formatShortPrn(s.prn) : s.prn;
     document.getElementById("override-img").src = s.image;
-    document.getElementById("override-name").innerText = `${sName} (${s.name})`;
-    document.getElementById("override-prn").innerText = `PRN: ${s.prn} [${sPrn}] · Current ATT: ${s.attendance_percentage}%`;
+    document.getElementById("override-name").innerText = sName;
+    document.getElementById("override-prn").innerText = `PRN: ${s.prn} (${sPrn}) · ATT: ${s.attendance_percentage}%`;
   }
 }
 
-function submitManualAttendance() {
+async function submitManualAttendance() {
   const prn = document.getElementById("override-student-select").value;
   const status = document.getElementById("override-status").value;
   const date = document.getElementById("override-date").value;
+  const fb = document.getElementById("override-feedback");
   const s = window.PBCOE.getStudentByPrn(prn);
   if (!s) return;
 
-  window.PBCOE.showToast(s.name, `Manual Override: ${status} (${date})`, s.image, status);
+  if (!date) {
+    if (fb) {
+      fb.style.display = "block";
+      fb.style.color = "#f87171";
+      fb.innerText = "✖ Please select a valid date.";
+    }
+    return;
+  }
 
-  const fb = document.getElementById("override-feedback");
-  fb.style.display = "block";
-  setTimeout(() => fb.style.display = "none", 3500);
+  try {
+    await fetch(`${window.PBCOE.getSupabaseUrl()}/rest/v1/attendance_logs`, {
+      method: "POST",
+      headers: {
+        "apikey": window.PBCOE.getSupabaseKey(),
+        "Authorization": `Bearer ${window.PBCOE.getSupabaseKey()}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        student_name: s.name,
+        prn: s.prn,
+        fingerprint_id: s.fingerprint_id || s.id,
+        status: status
+      })
+    });
+  } catch (e) {}
+
+  window.PBCOE.showToast(s.name, `Manual Override: ${status} (${date})`, s.image, status === "Absent" ? "Absent" : "Present");
+
+  if (fb) {
+    fb.style.display = "block";
+    fb.style.color = "#22c55e";
+    fb.innerText = `✔ Override (${status}) recorded for ${s.name}.`;
+    setTimeout(() => fb.style.display = "none", 3500);
+  }
 }
 
 function exportAttendanceCsv() {
+  const threshold = (window.PBCOE.getSettings ? window.PBCOE.getSettings().attendanceThreshold : 75) || 75;
   let csv = "PRN,Student Name,Branch,Year,Attendance Percentage,Status\n";
   facultyStudents.forEach(s => {
-    csv += `"${s.prn}","${s.name}","${s.branch}","${s.year}","${s.attendance_percentage}%","${s.attendance_percentage >= 75 ? 'ELIGIBLE' : 'DEBARRED'}"\n`;
+    csv += `"${s.prn}","${s.name}","${s.branch}","${s.year}","${s.attendance_percentage}%","${s.attendance_percentage >= threshold ? 'ELIGIBLE' : 'SHORTFALL'}"\n`;
   });
 
   const blob = new Blob([csv], { type: "text/csv" });
@@ -996,9 +843,20 @@ function exportAttendanceCsv() {
 }
 
 function saveAdminSettings() {
-  const url = document.getElementById("cfg-firebase").value.trim();
-  if (url) window.PBCOE.setFirebaseUrl(url);
-  alert("Settings saved successfully!");
+  const threshold = document.getElementById("cfg-threshold").value;
+  const fb = document.getElementById("cfg-feedback");
+  const res = window.PBCOE.saveSettings({ attendanceThreshold: threshold });
+  if (fb) {
+    fb.style.display = "block";
+    fb.style.color = res.success ? "#22c55e" : "#f87171";
+    fb.innerText = res.success ? `✔ Threshold updated to ${res.settings.attendanceThreshold}%.` : `✖ ${res.message}`;
+    setTimeout(() => fb.style.display = "none", 3500);
+  }
+  if (res.success) {
+    updateRiskCount();
+    renderDebarmentList();
+    facFilter();
+  }
 }
 
 document.addEventListener("DOMContentLoaded", initFacultyConsole);

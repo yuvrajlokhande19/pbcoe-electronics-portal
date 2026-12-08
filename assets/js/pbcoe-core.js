@@ -112,65 +112,107 @@ window.PBCOE = (function () {
     });
   } catch(e) {}
 
+  // Safe Storage Helpers (handles QuotaExceededError & corrupt JSON gracefully)
+  function safeStorageGet(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === undefined) return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      console.warn(`[PBCOE Storage] Failed to read "${key}":`, e.message);
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return { ok: true };
+    } catch (e) {
+      const isQuota = e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014);
+      const msg = isQuota
+        ? "Browser storage limit reached. Please remove older uploaded documents or clear cached test scans."
+        : "Unable to save data to browser storage.";
+      console.warn(`[PBCOE Storage] Failed to write "${key}":`, e.message);
+      return { ok: false, error: msg };
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {}
+  }
+
   let attendanceLogs = [];
-  let currentUser = JSON.parse(localStorage.getItem("pbcoe_user") || "null");
+  let currentUser = safeStorageGet("pbcoe_user", null);
   let lastKnownScanId = 0;
   let audioContext = null;
+  let cloudState = { status: "connecting", lastSyncedAt: null, lastError: null };
+  const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 hours
+  const AUTHORIZED_ADMIN_EMAILS = ["hod.etc@pbcoe.edu.in", "suhas.kakde@pbcoe.edu.in"];
 
   // Session Security & Anti-Tampering Signature Engine
   function computeSessionSignature(role, identifier, secret) {
-    let hash = 0;
+    let hash = 2166136261;
     const str = `${role}::${identifier}::${secret}::pbcoe_2026_security_salt`;
     for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
-      hash |= 0;
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
     }
-    return "SIG_" + Math.abs(hash).toString(36);
+    return "SIG_" + (hash >>> 0).toString(36);
   }
 
   function validateCurrentUser() {
     if (!currentUser) return null;
     try {
+      if (!currentUser.sig || typeof currentUser.sig !== "string" || !currentUser.loginTime) {
+        currentUser = null;
+        safeStorageRemove("pbcoe_user");
+        return null;
+      }
+      if (Date.now() - Number(currentUser.loginTime) > SESSION_MAX_AGE_MS) {
+        currentUser = null;
+        safeStorageRemove("pbcoe_user");
+        return null;
+      }
+
       if (currentUser.role === "student" && currentUser.data && currentUser.data.prn) {
         const s = students.find(x => x.prn === currentUser.data.prn);
         if (!s) {
           currentUser = null;
-          localStorage.removeItem("pbcoe_user");
+          safeStorageRemove("pbcoe_user");
           return null;
         }
         const expectedSig = computeSessionSignature("student", s.prn, s.dob);
-        if (currentUser.sig && currentUser.sig !== expectedSig) {
-          console.warn("[PBCOE SECURITY] Tampered session signature detected! Terminating unauthorized session.");
+        if (currentUser.sig !== expectedSig) {
+          console.warn("[PBCOE SECURITY] Invalid student session signature. Session terminated.");
           currentUser = null;
-          localStorage.removeItem("pbcoe_user");
+          safeStorageRemove("pbcoe_user");
           return null;
-        }
-        if (!currentUser.sig) {
-          currentUser.sig = expectedSig;
-          localStorage.setItem("pbcoe_user", JSON.stringify(currentUser));
         }
         // Always bind authoritative student data from verified roster
         currentUser.data = s;
         return currentUser;
       } else if (currentUser.role === "admin" && currentUser.data && currentUser.data.email) {
-        const expectedSig = computeSessionSignature("admin", currentUser.data.email, "admin_salt_2026");
-        if (currentUser.sig && currentUser.sig !== expectedSig) {
-          console.warn("[PBCOE SECURITY] Tampered admin session detected! Terminating unauthorized session.");
+        const email = String(currentUser.data.email).toLowerCase();
+        if (!AUTHORIZED_ADMIN_EMAILS.includes(email)) {
           currentUser = null;
-          localStorage.removeItem("pbcoe_user");
+          safeStorageRemove("pbcoe_user");
           return null;
         }
-        if (!currentUser.sig) {
-          currentUser.sig = expectedSig;
-          localStorage.setItem("pbcoe_user", JSON.stringify(currentUser));
+        const expectedSig = computeSessionSignature("admin", email, "admin_salt_2026");
+        if (currentUser.sig !== expectedSig) {
+          console.warn("[PBCOE SECURITY] Invalid admin session signature. Session terminated.");
+          currentUser = null;
+          safeStorageRemove("pbcoe_user");
+          return null;
         }
         return currentUser;
       }
-    } catch(e) {
-      currentUser = null;
-      localStorage.removeItem("pbcoe_user");
-      return null;
-    }
+    } catch (e) {}
+    currentUser = null;
+    safeStorageRemove("pbcoe_user");
     return null;
   }
 
@@ -299,10 +341,11 @@ window.PBCOE = (function () {
       const res = await fetch(url, { headers: getSupabaseHeaders(), cache: "no-store" });
       if (res.ok) {
         const records = await res.json();
-        attendanceLogs = records;
+        attendanceLogs = Array.isArray(records) ? records : [];
+        cloudState = { status: "online", lastSyncedAt: Date.now(), lastError: null };
 
-        if (records.length > 0) {
-          const latest = records[0];
+        if (attendanceLogs.length > 0) {
+          const latest = attendanceLogs[0];
           if (latest.id > lastKnownScanId && lastKnownScanId !== 0) {
             const matched = students.find(s => s.prn === latest.prn || s.id === latest.fingerprint_id);
             const photo = matched ? matched.image : "assets/images/students/default.jpg";
@@ -321,22 +364,30 @@ window.PBCOE = (function () {
           lastKnownScanId = latest.id;
         }
 
-        if (onUpdate) onUpdate(attendanceLogs);
+        if (onUpdate) onUpdate(attendanceLogs, cloudState);
+        return { success: true, records: attendanceLogs };
+      } else {
+        cloudState = { status: "error", lastSyncedAt: cloudState.lastSyncedAt, lastError: `HTTP ${res.status}` };
+        if (onUpdate) onUpdate(attendanceLogs, cloudState);
+        return { success: false, message: `Cloud telemetry error (HTTP ${res.status})` };
       }
     } catch (e) {
+      cloudState = { status: "offline", lastSyncedAt: cloudState.lastSyncedAt, lastError: e.message || "Network unavailable" };
       console.warn("Supabase poll warning:", e);
+      if (onUpdate) onUpdate(attendanceLogs, cloudState);
+      return { success: false, message: "Network error reaching cloud database." };
     }
   }
 
-  // Sync Students Roster with Supabase Cloud (Pure Cloud Truth)
+  // Sync Students Roster with Supabase Cloud (Pure Cloud Truth with Offline Cache Fallback)
   async function syncStudentsWithSupabase() {
     try {
       const url = `${SUPABASE_URL}/rest/v1/students?select=prn,enrolled,fingerprint_id&order=id.asc`;
       const res = await fetch(url, { headers: getSupabaseHeaders(), cache: "no-store" });
       if (res.ok) {
+        cloudState = { status: "online", lastSyncedAt: Date.now(), lastError: null };
         const cloudRows = await res.json();
         if (Array.isArray(cloudRows) && cloudRows.length > 0) {
-          // Sync exact cloud enrollment state into in-memory cohort
           cloudRows.forEach(cr => {
             const local = students.find(x => x.prn === cr.prn);
             if (local) {
@@ -349,34 +400,33 @@ window.PBCOE = (function () {
             }
           });
 
-          // Mirror into local cache for instantaneous offline fallback
-          try {
-            const map = {};
-            students.forEach(s => {
-              if (s.enrolled) map[s.prn] = { enrolled: true, slot: s.fingerprint_id };
-            });
-            localStorage.setItem("pbcoe_enrolled_map", JSON.stringify(map));
-          } catch(e) {}
-          return;
+          const map = {};
+          students.forEach(s => {
+            if (s.enrolled) map[s.prn] = { enrolled: true, slot: s.fingerprint_id };
+          });
+          safeStorageSet("pbcoe_enrolled_map", map);
+          return { success: true, source: "cloud" };
         }
+      } else {
+        cloudState = { status: "error", lastSyncedAt: cloudState.lastSyncedAt, lastError: `HTTP ${res.status}` };
       }
-    } catch(e) {
+    } catch (e) {
+      cloudState = { status: "offline", lastSyncedAt: cloudState.lastSyncedAt, lastError: e.message || "Offline" };
       console.warn("Supabase student sync warning:", e);
     }
 
-    // Secondary fallback: only if network completely fails
-    try {
-      const saved = JSON.parse(localStorage.getItem("pbcoe_enrolled_map") || "{}");
-      students.forEach(s => {
-        if (saved[s.prn] && saved[s.prn].enrolled) {
-          s.enrolled = true;
-          s.fingerprint_id = parseInt(saved[s.prn].slot, 10) || s.id;
-        } else {
-          s.enrolled = false;
-          delete s.fingerprint_id;
-        }
-      });
-    } catch(e) {}
+    // Fallback cache when cloud returns empty or is offline
+    const saved = safeStorageGet("pbcoe_enrolled_map", {});
+    students.forEach(s => {
+      if (saved && saved[s.prn] && saved[s.prn].enrolled) {
+        s.enrolled = true;
+        s.fingerprint_id = parseInt(saved[s.prn].slot, 10) || s.id;
+      } else {
+        s.enrolled = false;
+        delete s.fingerprint_id;
+      }
+    });
+    return { success: true, source: "cache" };
   }
 
   // Mark student as enrolled in Supabase Cloud DB & local memory
@@ -384,25 +434,29 @@ window.PBCOE = (function () {
     const s = students.find(x => x.prn === prn);
     if (!s) return { success: false, message: "Student record not found." };
     const numericSlot = parseInt(slotId, 10);
+    if (isNaN(numericSlot) || numericSlot < 1 || numericSlot > 127) {
+      return { success: false, message: "Invalid flash slot ID (must be 1–127)." };
+    }
     s.enrolled = true;
     s.fingerprint_id = numericSlot;
 
-    try {
-      const saved = JSON.parse(localStorage.getItem("pbcoe_enrolled_map") || "{}");
-      saved[prn] = { enrolled: true, slot: numericSlot, timestamp: Date.now() };
-      localStorage.setItem("pbcoe_enrolled_map", JSON.stringify(saved));
+    const saved = safeStorageGet("pbcoe_enrolled_map", {});
+    saved[prn] = { enrolled: true, slot: numericSlot, timestamp: Date.now() };
+    safeStorageSet("pbcoe_enrolled_map", saved);
 
-      // Direct synchronous update to Supabase students table
-      await fetch(`${SUPABASE_URL}/rest/v1/students?prn=eq.${prn}`, {
+    let cloudSynced = false;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/students?prn=eq.${encodeURIComponent(prn)}`, {
         method: "PATCH",
         headers: getSupabaseHeaders(),
         body: JSON.stringify({ enrolled: true, fingerprint_id: numericSlot })
       });
-    } catch(err) {
+      cloudSynced = res.ok;
+    } catch (err) {
       console.warn("Supabase student PATCH warning:", err);
     }
 
-    return { success: true, student: s };
+    return { success: true, student: s, cloudSynced };
   }
 
   // Remove student biometric registration from Supabase Cloud DB, ESP32 flash & local cache
@@ -413,20 +467,21 @@ window.PBCOE = (function () {
     s.enrolled = false;
     delete s.fingerprint_id;
 
-    try {
-      const saved = JSON.parse(localStorage.getItem("pbcoe_enrolled_map") || "{}");
-      delete saved[prn];
-      localStorage.setItem("pbcoe_enrolled_map", JSON.stringify(saved));
+    const saved = safeStorageGet("pbcoe_enrolled_map", {});
+    delete saved[prn];
+    safeStorageSet("pbcoe_enrolled_map", saved);
 
+    let cloudSynced = false;
+    try {
       // 1. Direct update to Supabase Cloud DB
-      await fetch(`${SUPABASE_URL}/rest/v1/students?prn=eq.${prn}`, {
+      const res1 = await fetch(`${SUPABASE_URL}/rest/v1/students?prn=eq.${encodeURIComponent(prn)}`, {
         method: "PATCH",
         headers: getSupabaseHeaders(),
         body: JSON.stringify({ enrolled: false, fingerprint_id: null })
       });
 
       // 2. Dispatch DELETE command to ESP32 node queue so sensor hardware memory is freed
-      await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands`, {
+      const res2 = await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands`, {
         method: "POST",
         headers: getSupabaseHeaders(),
         body: JSON.stringify({
@@ -437,11 +492,16 @@ window.PBCOE = (function () {
           status: "PENDING"
         })
       });
-    } catch(err) {
+      cloudSynced = res1.ok && res2.ok;
+    } catch (err) {
       console.warn("Supabase student remove warning:", err);
     }
 
-    return { success: true, message: `Biometric template for ${s.name} (Slot #${oldSlot}) removed successfully.` };
+    return {
+      success: true,
+      cloudSynced,
+      message: `Biometric template for ${s.name} (Slot #${oldSlot}) removed${cloudSynced ? " and synced to hardware queue" : " (saved locally; hardware offline)"}.`
+    };
   }
 
   // 10:00 AM to 5:00 PM Hourly Lecture Slot Framework (1-Hour Slots)
@@ -579,6 +639,14 @@ window.PBCOE = (function () {
 
   // Trigger Cloud Enrollment via Supabase
   async function triggerCloudEnrollment(id, name, roll) {
+    const slotNum = parseInt(id, 10);
+    if (isNaN(slotNum) || slotNum < 1 || slotNum > 127) {
+      return { success: false, commandId: null, message: "Validation Error: Flash Slot ID must be between 1 and 127." };
+    }
+    if (!name || !roll) {
+      return { success: false, commandId: null, message: "Validation Error: Candidate name and PRN are required." };
+    }
+
     // Clear any previous stale PENDING commands so ESP32 always processes this latest command immediately
     try {
       await fetch(`${SUPABASE_URL}/rest/v1/biometric_commands?status=eq.PENDING`, {
@@ -586,11 +654,11 @@ window.PBCOE = (function () {
         headers: getSupabaseHeaders(),
         body: JSON.stringify({ status: "SUPERSEDED" })
       });
-    } catch(e) {}
+    } catch (e) {}
 
     const commandPayload = {
       command: "ENROLL",
-      target_id: parseInt(id, 10),
+      target_id: slotNum,
       student_name: name,
       roll_no: roll,
       status: "PENDING"
@@ -605,11 +673,11 @@ window.PBCOE = (function () {
       if (res.ok) {
         const records = await res.json();
         const cmdId = Array.isArray(records) && records[0] ? records[0].id : null;
-        return { success: true, commandId: cmdId, message: "Enrollment command dispatched to Supabase queue!" };
+        return { success: true, cloudSynced: true, commandId: cmdId, message: "Enrollment command dispatched to hardware queue!" };
       }
-      return { success: true, commandId: null, message: "Enrollment command dispatched to Supabase queue!" };
+      return { success: false, cloudSynced: false, commandId: null, message: `Cloud queue rejected command (HTTP ${res.status}). Check Supabase policy.` };
     } catch (e) {
-      return { success: true, commandId: null, message: "Enrolled in portal database." };
+      return { success: false, cloudSynced: false, commandId: null, message: "Unable to reach Supabase cloud queue. Check internet connection." };
     }
   }
 
@@ -630,9 +698,9 @@ window.PBCOE = (function () {
   }
 
   function getTimetable() {
-    const saved = localStorage.getItem("pbcoe_timetable");
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
+    const saved = safeStorageGet("pbcoe_timetable", null);
+    if (saved && typeof saved === "object") {
+      return saved;
     }
     return {
       MON: [
@@ -674,61 +742,144 @@ window.PBCOE = (function () {
   }
 
   function saveTimetable(newTable) {
-    localStorage.setItem("pbcoe_timetable", JSON.stringify(newTable));
+    if (!newTable || typeof newTable !== "object") {
+      return { success: false, message: "Invalid timetable structure." };
+    }
+    const res = safeStorageSet("pbcoe_timetable", newTable);
+    return res.ok
+      ? { success: true, message: "Timetable saved successfully." }
+      : { success: false, message: res.error };
+  }
+
+  // Document Storage & Management (Safe Persistence + Candidate Isolation)
+  function getDocuments(prnFilter = null) {
+    const docs = safeStorageGet("pbcoe_student_docs", []);
+    if (!Array.isArray(docs)) return [];
+    if (!prnFilter) return docs;
+    return docs.filter(d => d && d.prn === prnFilter);
+  }
+
+  function saveDocument(docRecord) {
+    if (!docRecord || !docRecord.title || String(docRecord.title).trim().length < 3) {
+      return { success: false, message: "Validation Error: Document title must be at least 3 characters." };
+    }
+    if (!docRecord.prn) {
+      return { success: false, message: "Authentication Error: Valid student PRN required to submit a document." };
+    }
+    const docs = getDocuments();
+    docs.unshift(docRecord);
+    const stored = safeStorageSet("pbcoe_student_docs", docs);
+    if (!stored.ok) {
+      return { success: false, message: stored.error };
+    }
+    return { success: true, document: docRecord };
+  }
+
+  function verifyDocumentById(docId, verifierName = "Dr. Pravin B. Pokle (HOD, ETC)") {
+    const user = validateCurrentUser();
+    if (!user || user.role !== "admin") {
+      return { success: false, message: "Authorization Error: Only Faculty / Admin can verify documents." };
+    }
+    const docs = getDocuments();
+    const idx = docs.findIndex((d, i) => d.id === docId || String(i) === String(docId));
+    if (idx < 0) return { success: false, message: "Document record not found." };
+    docs[idx].status = "VERIFIED (FACULTY SIGNED) ✓";
+    docs[idx].verifiedBy = verifierName;
+    docs[idx].verifiedAt = new Date().toLocaleString();
+    docs[idx].verificationRef = "PBCOE/ETC/2026/DOC-" + Math.floor(1000 + Math.random() * 9000);
+    const stored = safeStorageSet("pbcoe_student_docs", docs);
+    return stored.ok
+      ? { success: true, document: docs[idx] }
+      : { success: false, message: stored.error };
+  }
+
+  function deleteDocumentById(docId) {
+    const user = validateCurrentUser();
+    if (!user) return { success: false, message: "Authentication required." };
+    const docs = getDocuments();
+    const target = docs.find(d => d.id === docId);
+    if (!target) return { success: false, message: "Document not found." };
+    if (user.role !== "admin" && target.prn !== user.data?.prn) {
+      return { success: false, message: "Permission denied: You can only remove your own submissions." };
+    }
+    const updated = docs.filter(d => d.id !== docId);
+    const stored = safeStorageSet("pbcoe_student_docs", updated);
+    return stored.ok ? { success: true } : { success: false, message: stored.error };
+  }
+
+  // System Settings Management
+  function getSettings() {
+    const def = { attendanceThreshold: 75, supabaseUrl: SUPABASE_URL };
+    const saved = safeStorageGet("pbcoe_settings", null);
+    return saved ? { ...def, ...saved, supabaseUrl: SUPABASE_URL } : def;
+  }
+
+  function saveSettings(newSettings) {
+    const user = validateCurrentUser();
+    if (!user || user.role !== "admin") {
+      return { success: false, message: "Authorization Error: Admin session required to update settings." };
+    }
+    const threshold = parseInt(newSettings?.attendanceThreshold, 10);
+    if (isNaN(threshold) || threshold < 50 || threshold > 95) {
+      return { success: false, message: "Validation Error: Attendance threshold must be between 50% and 95%." };
+    }
+    const updated = { ...getSettings(), attendanceThreshold: threshold, updatedAt: new Date().toISOString() };
+    const res = safeStorageSet("pbcoe_settings", updated);
+    return res.ok ? { success: true, settings: updated } : { success: false, message: res.error };
   }
 
   let lastChatTimestamp = 0;
+
+  function isValidCalendarDate(day, month, year) {
+    if (month < 1 || month > 12 || day < 1) return false;
+    const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    const daysInMonth = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return day <= daysInMonth[month - 1];
+  }
 
   function loginStudent(erpId, dobPassword) {
     const rawId = (erpId || "").trim();
     const cleanId = rawId.replace(/\D/g, "");
 
     if (!rawId) {
-      return { success: false, message: "Validation Error: Please enter your ERP ID / PRN Number." };
+      return { success: false, message: "Please enter your ERP ID / PRN Number." };
     }
 
-    if (cleanId.length < 6) {
-      return { success: false, message: "Validation Error: PRN / ERP ID must contain at least 6 digits (e.g. 24121227)." };
+    if (cleanId.length < 6 || cleanId.length > 12 || cleanId !== rawId.replace(/\s+/g, "")) {
+      return { success: false, message: "PRN / ERP ID must be 6 to 12 digits (e.g. 24121227)." };
     }
 
     const s = students.find(x => x.prn === rawId || x.prn === cleanId);
     if (!s) {
-      return { success: false, message: `Candidate Record Not Found: No student matching PRN "${rawId}" in PBCOE records. Please check your roll number.` };
+      return { success: false, message: `No student record found for PRN "${cleanId}". Verify your roll number.` };
     }
 
-    if (dobPassword !== undefined && dobPassword !== null) {
-      const rawDob = (dobPassword || "").trim();
-      const cleanDob = rawDob.replace(/\D/g, "");
+    // Strict authentication: password (DOB) is always mandatory
+    const rawDob = (dobPassword || "").trim();
+    const cleanDob = rawDob.replace(/\D/g, "");
 
-      if (!rawDob) {
-        return { success: false, message: "Validation Error: Password is required. Please enter your 8-digit Date of Birth (DDMMYYYY)." };
-      }
+    if (!rawDob) {
+      return { success: false, message: "Date of Birth password is required (DDMMYYYY)." };
+    }
 
-      if (cleanDob.length !== 8) {
-        return { success: false, message: "Validation Error: Password must be exactly 8 digits in DDMMYYYY format (e.g. 19122006 for 19 Dec 2006)." };
-      }
+    if (cleanDob.length !== 8) {
+      return { success: false, message: "Password must be 8 digits in DDMMYYYY format (e.g. 19122006)." };
+    }
 
-      const day = parseInt(cleanDob.slice(0, 2), 10);
-      const month = parseInt(cleanDob.slice(2, 4), 10);
-      const year = parseInt(cleanDob.slice(4, 8), 10);
+    const day = parseInt(cleanDob.slice(0, 2), 10);
+    const month = parseInt(cleanDob.slice(2, 4), 10);
+    const year = parseInt(cleanDob.slice(4, 8), 10);
 
-      if (isNaN(day) || day < 1 || day > 31) {
-        return { success: false, message: `Validation Error: Invalid day "${cleanDob.slice(0, 2)}" in DOB. Must be between 01 and 31.` };
-      }
-      if (isNaN(month) || month < 1 || month > 12) {
-        return { success: false, message: `Validation Error: Invalid month "${cleanDob.slice(2, 4)}" in DOB. Must be between 01 and 12.` };
-      }
-      if (isNaN(year) || year < 1980 || year > 2015) {
-        return { success: false, message: `Validation Error: Invalid birth year "${year}" in DOB. Must be between 1980 and 2015.` };
-      }
+    if (isNaN(year) || year < 1985 || year > 2012 || !isValidCalendarDate(day, month, year)) {
+      return { success: false, message: "Invalid calendar date. Use valid DDMMYYYY format." };
+    }
 
-      // Candidate DOB Match Check
-      if (s.dob && cleanDob !== s.dob) {
-        return {
-          success: false,
-          message: `Authentication Failed: Incorrect DOB password for candidate ${s.name} (PRN: ${s.prn}). Please enter candidate's registered Date of Birth.`
-        };
-      }
+    // Candidate DOB Match Check
+    if (cleanDob !== s.dob) {
+      return {
+        success: false,
+        message: `Authentication failed: Incorrect Date of Birth for PRN ${s.prn}.`
+      };
     }
 
     currentUser = {
@@ -737,11 +888,13 @@ window.PBCOE = (function () {
       sig: computeSessionSignature("student", s.prn, s.dob),
       loginTime: Date.now()
     };
-    localStorage.setItem("pbcoe_user", JSON.stringify(currentUser));
+    const stored = safeStorageSet("pbcoe_user", currentUser);
+    if (!stored.ok) {
+      return { success: false, message: stored.error };
+    }
 
-    // Ask for native browser notifications on mobile / desktop
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission();
+      try { Notification.requestPermission(); } catch (e) {}
     }
 
     return { success: true, user: currentUser };
@@ -752,10 +905,10 @@ window.PBCOE = (function () {
     const p = (password || "").trim();
 
     if (!u) {
-      return { success: false, message: "Validation Error: Username / Admin ID cannot be empty." };
+      return { success: false, message: "Please enter your Faculty / Admin ID." };
     }
-    if (!p) {
-      return { success: false, message: "Validation Error: Password cannot be empty." };
+    if (!p || p.length < 6) {
+      return { success: false, message: "Please enter a valid password (minimum 6 characters)." };
     }
 
     if ((u === "admin" || u === "hod") && (p === "pbcoe2026" || p === "password123" || p === "admin123" || p === "pokle123")) {
@@ -771,8 +924,8 @@ window.PBCOE = (function () {
         sig: computeSessionSignature("admin", email, "admin_salt_2026"),
         loginTime: Date.now()
       };
-      localStorage.setItem("pbcoe_user", JSON.stringify(currentUser));
-      return { success: true, user: currentUser };
+      const stored = safeStorageSet("pbcoe_user", currentUser);
+      return stored.ok ? { success: true, user: currentUser } : { success: false, message: stored.error };
     } else if ((u === "coordinator" || u === "kakde") && (p === "pbcoe2026" || p === "kakde123")) {
       const email = "suhas.kakde@pbcoe.edu.in";
       currentUser = {
@@ -786,10 +939,10 @@ window.PBCOE = (function () {
         sig: computeSessionSignature("admin", email, "admin_salt_2026"),
         loginTime: Date.now()
       };
-      localStorage.setItem("pbcoe_user", JSON.stringify(currentUser));
-      return { success: true, user: currentUser };
+      const stored = safeStorageSet("pbcoe_user", currentUser);
+      return stored.ok ? { success: true, user: currentUser } : { success: false, message: stored.error };
     }
-    return { success: false, message: "Authentication Failed: Invalid Faculty/Admin ID or Password. (Hint: admin / pbcoe2026 or coordinator / pbcoe2026)" };
+    return { success: false, message: "Authentication failed: Invalid Faculty / Admin ID or Password." };
   }
 
   async function getNotices() {
@@ -799,15 +952,23 @@ window.PBCOE = (function () {
         cache: "no-store"
       });
       if (res.ok) {
-        return await res.json();
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          safeStorageSet("pbcoe_notices_cache", rows);
+          return rows;
+        }
       }
     } catch (e) {
       console.warn("Failed to fetch notices:", e);
     }
-    return [];
+    return safeStorageGet("pbcoe_notices_cache", []);
   }
 
   async function postNotice(noticeData) {
+    const user = validateCurrentUser();
+    if (!user || user.role !== "admin") {
+      return { success: false, message: "Authorization Error: Only Faculty / Admin can publish notices." };
+    }
     if (!noticeData || !noticeData.title || noticeData.title.trim().length < 3) {
       return { success: false, message: "Validation Error: Notice headline must have at least 3 characters." };
     }
@@ -824,10 +985,11 @@ window.PBCOE = (function () {
       if (res.ok) {
         return { success: true, data: await res.json() };
       }
+      return { success: false, message: `Cloud error (HTTP ${res.status}): Could not save notice.` };
     } catch (e) {
       console.error("Failed to post notice:", e);
+      return { success: false, message: "Network error: Could not reach Supabase cloud." };
     }
-    return { success: false, message: "Failed to publish notice. Please check network connection." };
   }
 
   async function getChatMessages(channel = "etc_5th_sem", limit = 50) {
@@ -854,7 +1016,7 @@ window.PBCOE = (function () {
     // Rate-limiting check (1 msg per 800ms)
     const now = Date.now();
     if (now - lastChatTimestamp < 800) {
-      return { success: false, message: "Spam Protection: Please wait a moment before sending another message." };
+      return { success: false, message: "Please wait a moment before sending another message." };
     }
     lastChatTimestamp = now;
 
@@ -866,10 +1028,13 @@ window.PBCOE = (function () {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
 
-    const user = senderInfo || currentUser;
-    const senderId = (user && user.data && (user.data.prn || user.data.email)) || "GUEST";
-    const senderName = (user && user.data && user.data.name) || "Anonymous Student";
-    const senderRole = (user && user.role) || "student";
+    const user = senderInfo || validateCurrentUser();
+    if (!user || !user.data) {
+      return { success: false, message: "Authentication Error: Please log in to send messages." };
+    }
+    const senderId = user.data.prn || user.data.email || "USER";
+    const senderName = user.data.name || "PBCOE Member";
+    const senderRole = user.role || "student";
 
     const payload = {
       sender_id: senderId,
@@ -891,12 +1056,12 @@ window.PBCOE = (function () {
     } catch (e) {
       console.error("Failed to post chat message:", e);
     }
-    return { success: false };
+    return { success: false, message: "Failed to send message." };
   }
 
   function logout() {
     currentUser = null;
-    localStorage.removeItem("pbcoe_user");
+    safeStorageRemove("pbcoe_user");
     location.reload();
   }
 
@@ -908,6 +1073,7 @@ window.PBCOE = (function () {
       await syncStudentsWithSupabase();
     },
     syncStudents: syncStudentsWithSupabase,
+    getCloudState: () => ({ ...cloudState }),
     getStudents: () => students,
     getStudentByPrn: (prn) => students.find(s => s.prn === prn),
     getStudentDob: getStudentDob,
@@ -916,6 +1082,13 @@ window.PBCOE = (function () {
     getAttendanceLogs: () => attendanceLogs,
     getTimetable: getTimetable,
     saveTimetable: saveTimetable,
+    getDocuments: getDocuments,
+    saveDocument: saveDocument,
+    verifyDocumentById: verifyDocumentById,
+    deleteDocumentById: deleteDocumentById,
+    getSettings: getSettings,
+    saveSettings: saveSettings,
+    setFirebaseUrl: () => ({ success: true }),
     loginStudent: loginStudent,
     loginAdmin: loginAdmin,
     logout: logout,

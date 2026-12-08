@@ -722,16 +722,39 @@
       const modal = document.getElementById("pbcoe-doc-modal");
       if (!modal) return;
 
-      const docs = JSON.parse(localStorage.getItem("pbcoe_student_docs") || "[]");
-      const doc = docs.find((d, idx) => d.id === docId || idx === parseInt(docId, 10)) || docs[0] || {
-        title: "Official Embedded Systems Laboratory File",
-        type: "Activity-2 Report",
-        fileName: "ET501T_Activity_2_Lokhande.pdf",
-        date: new Date().toLocaleDateString(),
-        status: "VERIFIED (FACULTY SIGNED) ✓",
-        prn: "24121227",
-        studentName: "Yuvraj Vilas Lokhande"
-      };
+      const user = window.PBCOE ? window.PBCOE.getCurrentUser() : null;
+      const activeStudent = (typeof currentStudent !== "undefined" && currentStudent) || (user && user.role === "student" ? user.data : null);
+      const docs = (window.PBCOE && window.PBCOE.getDocuments) ? window.PBCOE.getDocuments() : [];
+
+      let doc = null;
+      if (docId === "default_slip") {
+        doc = {
+          title: "Official Biometric Attendance Slip",
+          type: "Attendance Report",
+          fileName: `PBCOE_Attendance_${activeStudent ? activeStudent.prn : "ETC"}.pdf`,
+          date: new Date().toLocaleDateString(),
+          status: "VERIFIED (FACULTY SIGNED) ✓",
+          prn: activeStudent ? activeStudent.prn : "-",
+          studentName: activeStudent ? activeStudent.name : "Authenticated Candidate"
+        };
+      } else if (docId === "default_bonafide") {
+        doc = {
+          title: "Institutional Bonafide Certificate",
+          type: "Official Bonafide",
+          fileName: `PBCOE_Bonafide_${activeStudent ? activeStudent.prn : "ETC"}.pdf`,
+          date: new Date().toLocaleDateString(),
+          status: "SIGNED ✓",
+          prn: activeStudent ? activeStudent.prn : "-",
+          studentName: activeStudent ? activeStudent.name : "Authenticated Candidate"
+        };
+      } else {
+        doc = docs.find((d, idx) => d.id === docId || String(idx) === String(docId));
+      }
+
+      if (!doc) {
+        alert("Document record not found.");
+        return;
+      }
 
       document.getElementById("doc-view-title").innerText = doc.title;
       document.getElementById("doc-view-type").innerText = doc.type || "Official Document";
@@ -808,18 +831,20 @@
     },
 
     verifyDocument: function(docId) {
-      const docs = JSON.parse(localStorage.getItem("pbcoe_student_docs") || "[]");
-      const idx = typeof docId === "number" ? docId : docs.findIndex((d, i) => d.id === docId || i === parseInt(docId, 10));
-      if (docs[idx]) {
-        docs[idx].status = "VERIFIED (FACULTY SIGNED) ✓";
-        docs[idx].verifiedBy = "Dr. Pravin B. Pokle (HOD, ETC)";
-        docs[idx].verifiedAt = new Date().toLocaleString();
-        docs[idx].verificationRef = "PBCOE/ETC/2026/DOC-" + Math.floor(1000 + Math.random() * 9000);
-        localStorage.setItem("pbcoe_student_docs", JSON.stringify(docs));
+      if (window.PBCOE && window.PBCOE.verifyDocumentById) {
+        const user = window.PBCOE.getCurrentUser();
+        const verifier = (user && user.data && user.data.name) || "Dr. Pravin B. Pokle (HOD, ETC)";
+        const res = window.PBCOE.verifyDocumentById(docId, verifier);
+        if (!res.success) {
+          alert(res.message);
+          return;
+        }
         if (typeof renderFacultyDocs === "function") renderFacultyDocs();
         if (typeof renderStudentDocuments === "function") renderStudentDocuments();
-        alert(`Document "${docs[idx].title}" successfully digitally verified and signed!`);
+        alert(`Document "${res.document.title}" digitally verified and signed.`);
+        return;
       }
+      alert("Verification engine unavailable.");
     },
 
     downloadDocument: function() {

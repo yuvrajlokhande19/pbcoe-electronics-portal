@@ -31,171 +31,159 @@
   </div>
 </section>
 
-<div class="ticker marquee-light" aria-hidden="true">
-  <div class="ticker-track" data-ticker>
-    <span><b>COLLEGE:</b> PRIYADARSHINI BHAGWATI COLLEGE OF ENGINEERING</span><span class="dot">//</span>
-    <span><b>DEPARTMENT:</b> ELECTRONICS &amp; TELECOMMUNICATION (ETC)</span><span class="dot">//</span>
-    <span><b>BIOMETRIC NODE:</b> R307 DUAL-PASS OPTICAL PRISM ACTIVE</span><span class="dot">//</span>
-    <span><b>CLOUD BACKEND:</b> SUPABASE POSTGRESQL CLOUD SYNC</span><span class="dot">//</span>
-    <span><b>NAAC ACCREDITATION:</b> GRADE 'A+'</span><span class="dot">//</span>
-  </div>
-</div>
-
 <!-- INSTITUTIONAL AUTHENTICATION GATE (SHOWN WHEN NOT LOGGED IN) -->
-<div id="student-gate" style="display:none;padding:3.5rem 1rem;">
-  <div class="container" style="max-width:580px;">
-    <div class="card" style="text-align:center;padding:2.8rem 2rem;background:var(--bg-2);border:2px solid var(--glass-border);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-      <div style="width:72px;height:72px;border-radius:20px;background:rgba(56,189,248,0.12);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto 1.4rem;border:1.5px solid rgba(56,189,248,0.3);">
+<div id="student-gate" style="display:none;padding:3rem 1rem;">
+  <div class="container" style="max-width:520px;">
+    <div class="card" style="text-align:center;padding:2.5rem 2rem;background:var(--bg-2);border:1.5px solid var(--glass-border);border-radius:18px;box-shadow:var(--shadow);">
+      <div style="width:64px;height:64px;border-radius:16px;background:rgba(56,189,248,0.12);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.2rem;border:1px solid rgba(56,189,248,0.3);">
         🔐
       </div>
-      <h2 style="margin:0 0 10px;font-size:1.45rem;color:var(--fg);">Candidate Authentication Required</h2>
-      <p style="font-size:0.92rem;color:var(--muted);line-height:1.65;margin-bottom:1.8rem;">
-        Access to individual biometric telemetry logs, continuous internal sessional scores, official attendance certificates, and class timetable is strictly restricted under PBCOE Institutional IT Security &amp; NEP 2020 Compliance Policy.
+      <h2 style="margin:0 0 8px;font-size:1.35rem;color:var(--fg);">Student Authentication Required</h2>
+      <p style="font-size:0.9rem;color:var(--muted);line-height:1.6;margin-bottom:1.5rem;">
+        Sign in with your University PRN and registered Date of Birth to view your biometric attendance, timetable, documents, and notices.
       </p>
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <button class="btn btn-primary" style="width:100%;font-size:1.02rem;padding:0.8rem;" onclick="window.PBCOE_AUTH.openLogin('student')">
-          ⚡ Authenticate via University PRN &amp; Registered DOB
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary" style="width:100%;font-size:0.98rem;padding:0.78rem;" onclick="window.PBCOE_AUTH.openLogin('student')">
+          Sign In with PRN &amp; DOB →
         </button>
-        <a href="attendance.html" class="btn btn-ghost" style="width:100%;font-size:0.88rem;">
-          View Public Daily Attendance Terminal ➔
+        <a href="attendance.html" class="btn btn-ghost" style="width:100%;font-size:0.86rem;">
+          Open Public Attendance Station
         </a>
-      </div>
-      <div style="margin-top:1.8rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:0.75rem;color:var(--muted);">
-        Priyadarshini Bhagwati College of Engineering · ETC Dept · DTE: EN 4177
       </div>
     </div>
   </div>
 </div>
 
 <!-- AUTHENTICATED CANDIDATE DASHBOARD -->
-<section class="section" id="sp-authenticated-content" style="display:none;padding-top:2rem">
+<section class="section" id="sp-authenticated-content" style="display:none;padding-top:1.5rem">
   <div class="container">
 
     <!-- FACULTY AUDIT INSPECTION STRIP (VISIBLE ONLY FOR ADMIN/FACULTY SESSIONS) -->
-    <div id="sp-faculty-audit-banner" class="card" style="display:none;background:rgba(245,158,11,0.14);border:1.5px solid #f59e0b;color:#fcd34d;padding:12px 18px;margin-bottom:1.8rem;border-radius:14px;">
+    <div id="sp-faculty-audit-banner" class="card" style="display:none;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;color:#fcd34d;padding:12px 16px;margin-bottom:1.4rem;border-radius:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:1.3rem;">🛡️</span>
+          <span style="font-size:1.2rem;">🛡️</span>
           <div>
-            <strong style="color:#f59e0b;">Faculty Administrative Audit Mode:</strong>
-            <span style="font-size:0.84rem;color:#fde68a;" id="sp-faculty-inspector-name">Authorized inspection</span>
+            <strong style="color:#f59e0b;">Faculty Audit Mode:</strong>
+            <span style="font-size:0.82rem;color:#fde68a;" id="sp-faculty-inspector-name">Authorized inspection</span>
           </div>
         </div>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <label style="font-size:0.8rem;color:#fcd34d;">Inspect Candidate:</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:0.78rem;color:#fcd34d;">Inspect:</label>
           <select id="sp-audit-select" class="select" onchange="onAuditSelectChange()" style="padding:4px 8px;font-size:0.82rem;background:#090d16;color:#f8fafc;border-color:#f59e0b;">
-            <!-- Populated for admin -->
           </select>
         </div>
       </div>
     </div>
-    
-    <!-- Top Row: Academic Telemetry + Biometrics -->
-    <div class="grid-2" style="align-items:stretch">
-      <div class="card reveal left">
-        <h3 style="margin-bottom:1.4rem">Academic Telemetry &amp; Attendance</h3>
-        <div class="rings" style="justify-content:space-around">
-          <div class="ring" style="--val:88;--rc:#3b82f6;color:var(--fg)">
-            <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="bar" cx="55" cy="55" r="48"/><text class="rv" x="55" y="62" text-anchor="middle">8.8</text></svg>
-            <p>GPA / 10</p>
-          </div>
-          <div class="ring" id="sp-att-ring" style="--val:94;--rc:#22c55e;color:var(--fg)">
-            <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="bar" cx="55" cy="55" r="48"/><text class="rv" id="sp-att-text" x="55" y="62" text-anchor="middle">94%</text></svg>
-            <p>ATTENDANCE</p>
-          </div>
-          <div class="ring" style="--val:74;--rc:#facc15;color:var(--fg)">
-            <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="bar" cx="55" cy="55" r="48"/><text class="rv" x="55" y="62" text-anchor="middle">18/25</text></svg>
-            <p>CREDITS DONE</p>
-          </div>
-        </div>
-      </div>
 
-      <div class="card reveal right">
-        <h3 style="margin-bottom:1rem">Biometric Telemetry &amp; Check-in Log</h3>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-radius:10px;margin-bottom:12px;border:1px solid var(--glass-border);">
-          <div>
-            <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;">Cloud Attendance Node</div>
-            <div style="font-weight:700;color:#22c55e;font-size:.95rem;margin-top:2px;">R307 Optical Sensor (Direct Supabase)</div>
-          </div>
-          <span id="sp-notif-pill" class="pill ok" style="font-size:0.7rem;cursor:pointer;" onclick="requestPushNotifications()">🔔 Enable Phone Alerts</span>
-        </div>
-        <table class="tbl">
-          <tbody>
-            <tr><td>Biometric Registration</td><td style="text-align:right"><span class="pill ok" id="sp-reg-badge">ENROLLED</span></td></tr>
-            <tr><td>Registered Optical Slot</td><td style="text-align:right" class="mono" id="sp-slot-cell">#16</td></tr>
-            <tr><td>Today's Biometric Check-in</td><td style="text-align:right"><span class="pill ok" id="sp-checkin-status">PRESENT</span></td></tr>
-            <tr><td>RTMNU Exam Eligibility</td><td style="text-align:right"><span class="pill ok" id="sp-eligibility-badge">ELIGIBLE (&gt;75%)</span></td></tr>
-          </tbody>
-        </table>
-      </div>
+    <!-- Clean 4-Tab Bar -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.4rem;">
+      <button class="btn btn-sm btn-primary" id="btn-sp-overview" onclick="switchSpTab('overview')">📊 Overview &amp; Attendance</button>
+      <button class="btn btn-sm btn-ghost" id="btn-sp-timetable" onclick="switchSpTab('timetable')">🗓️ Timetable</button>
+      <button class="btn btn-sm btn-ghost" id="btn-sp-docs" onclick="switchSpTab('docs')">📁 Documents</button>
+      <button class="btn btn-sm btn-ghost" id="btn-sp-comms" onclick="switchSpTab('comms')">💬 Notices &amp; Messenger</button>
     </div>
 
-    <br>
-
-    <!-- DYNAMIC TIMETABLE STRIP (Synced with Faculty Editor) -->
-    <div class="card reveal flip" style="overflow-x:auto;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-        <div>
-          <h3 style="margin:0;">Weekly Lecture &amp; Laboratory Timetable (ETC - SY)</h3>
-          <p style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Department of Electronics &amp; Telecommunication Engineering · PBCOE</p>
+    <!-- TAB 1: OVERVIEW & ATTENDANCE -->
+    <div id="sp-tab-overview">
+      <div class="grid-2" style="align-items:stretch;margin-bottom:1.5rem;">
+        <div class="card reveal left">
+          <h3 style="margin-bottom:1.2rem">Academic Telemetry &amp; Attendance</h3>
+          <div class="rings" style="justify-content:space-around">
+            <div class="ring" style="--val:88;--rc:#3b82f6;color:var(--fg)">
+              <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="bar" cx="55" cy="55" r="48"/><text class="rv" x="55" y="62" text-anchor="middle">8.8</text></svg>
+              <p>GPA / 10</p>
+            </div>
+            <div class="ring" id="sp-att-ring" style="--val:94;--rc:#22c55e;color:var(--fg)">
+              <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="bar" cx="55" cy="55" r="48"/><text class="rv" id="sp-att-text" x="55" y="62" text-anchor="middle">94%</text></svg>
+              <p>ATTENDANCE</p>
+            </div>
+            <div class="ring" style="--val:74;--rc:#facc15;color:var(--fg)">
+              <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="bar" cx="55" cy="55" r="48"/><text class="rv" x="55" y="62" text-anchor="middle">18/25</text></svg>
+              <p>CREDITS DONE</p>
+            </div>
+          </div>
         </div>
-        <select class="select" id="sp-tt-day" style="padding:.35rem .8rem;font-size:0.85rem;" onchange="renderStudentTimetable()">
-          <option value="MON">Monday Schedule</option>
-          <option value="TUE">Tuesday Schedule</option>
-          <option value="WED">Wednesday Schedule</option>
-          <option value="THU">Thursday Schedule</option>
-          <option value="FRI">Friday Schedule</option>
-        </select>
+
+        <div class="card reveal right">
+          <h3 style="margin-bottom:1rem">Biometric Telemetry &amp; Check-in</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-radius:10px;margin-bottom:12px;border:1px solid var(--glass-border);">
+            <div>
+              <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;">Biometric Node</div>
+              <div style="font-weight:700;color:#22c55e;font-size:.9rem;margin-top:2px;">R307 Optical Sensor (Cloud Sync)</div>
+            </div>
+            <span id="sp-notif-pill" class="pill ok" style="font-size:0.7rem;cursor:pointer;" onclick="requestPushNotifications()">🔔 Phone Alerts</span>
+          </div>
+          <table class="tbl">
+            <tbody>
+              <tr><td>Biometric Registration</td><td style="text-align:right"><span class="pill ok" id="sp-reg-badge">ENROLLED</span></td></tr>
+              <tr><td>Assigned Optical Slot</td><td style="text-align:right" class="mono" id="sp-slot-cell">#16</td></tr>
+              <tr><td>Latest Biometric Check-in</td><td style="text-align:right"><span class="pill mid" id="sp-checkin-status">NO SCAN TODAY</span></td></tr>
+              <tr><td>RTMNU Exam Eligibility</td><td style="text-align:right"><span class="pill ok" id="sp-eligibility-badge">ELIGIBLE (&gt;75%)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <table class="tbl" style="min-width:680px;width:100%;">
-        <thead>
-          <tr>
-            <th>Time Window</th>
-            <th>Course Name / Practical</th>
-            <th>Laboratory / Room</th>
-            <th>Faculty Incharge</th>
-            <th>Biometric Requirement</th>
-          </tr>
-        </thead>
-        <tbody id="sp-tt-tbody">
-          <!-- Populated from PBCOE.getTimetable() -->
-        </tbody>
-      </table>
-    </div>
 
-    <br>
-
-    <!-- Internal Assessment + Verified Documents + Upload System -->
-    <div class="grid-2" style="align-items:start">
-      <div class="card reveal left">
+      <div class="card reveal" style="overflow-x:auto;">
         <h3 style="margin-bottom:.8rem">Semester Internal Assessment &amp; Sessional</h3>
-        <table class="tbl">
-          <thead><tr><th>Course Name</th><th>IA-1</th><th>IA-2</th><th>Attendance Status</th></tr></thead>
+        <table class="tbl" style="width:100%;">
+          <thead><tr><th>Course Name</th><th>IA-1</th><th>IA-2</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>ET501T Embedded Systems</td><td>28/30</td><td>29/30</td><td><span class="pill ok">96% Regular</span></td></tr>
-            <tr><td>ET502T Communication Electronics</td><td>25/30</td><td>27/30</td><td><span class="pill ok">92% Regular</span></td></tr>
-            <tr><td>ET505T Signals &amp; Systems</td><td>26/30</td><td>25/30</td><td><span class="pill ok">94% Regular</span></td></tr>
-            <tr><td>ET506-1T Digital System Design (VHDL)</td><td>28/30</td><td>28/30</td><td><span class="pill ok">98% Regular</span></td></tr>
-            <tr><td>ET503P Embedded Systems Lab</td><td>30/30</td><td>30/30</td><td><span class="pill ok">100% Regular</span></td></tr>
+            <tr><td>ET501T Embedded Systems</td><td>28/30</td><td>29/30</td><td><span class="pill ok">Regular</span></td></tr>
+            <tr><td>ET502T Communication Electronics</td><td>25/30</td><td>27/30</td><td><span class="pill ok">Regular</span></td></tr>
+            <tr><td>ET505T Signals &amp; Systems</td><td>26/30</td><td>25/30</td><td><span class="pill ok">Regular</span></td></tr>
+            <tr><td>ET506-1T Digital System Design (VHDL)</td><td>28/30</td><td>28/30</td><td><span class="pill ok">Regular</span></td></tr>
+            <tr><td>ET503P Embedded Systems Lab</td><td>30/30</td><td>30/30</td><td><span class="pill ok">Regular</span></td></tr>
           </tbody>
         </table>
       </div>
+    </div>
 
-      <div class="card reveal right">
+    <!-- TAB 2: TIMETABLE -->
+    <div id="sp-tab-timetable" style="display:none;">
+      <div class="card reveal" style="overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="margin:0;">Weekly Lecture &amp; Laboratory Timetable (ETC - SY)</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Synced with Faculty Timetable Manager</p>
+          </div>
+          <select class="select" id="sp-tt-day" style="padding:.35rem .8rem;font-size:0.85rem;" onchange="renderStudentTimetable()">
+            <option value="MON">Monday Schedule</option>
+            <option value="TUE">Tuesday Schedule</option>
+            <option value="WED">Wednesday Schedule</option>
+            <option value="THU">Thursday Schedule</option>
+            <option value="FRI">Friday Schedule</option>
+          </select>
+        </div>
+        <table class="tbl" style="min-width:640px;width:100%;">
+          <thead>
+            <tr>
+              <th>Time Window</th>
+              <th>Course Name / Practical</th>
+              <th>Laboratory / Room</th>
+              <th>Faculty Incharge</th>
+              <th>Requirement</th>
+            </tr>
+          </thead>
+          <tbody id="sp-tt-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: DOCUMENTS -->
+    <div id="sp-tab-docs" style="display:none;">
+      <div class="card reveal">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:8px;">
-          <h3 style="margin:0;">Official Academic Documents 🔐</h3>
+          <div>
+            <h3 style="margin:0;">Official Academic Documents &amp; Submissions</h3>
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Showing official slips and your uploaded submissions</p>
+          </div>
           <button class="btn btn-sm btn-primary" onclick="toggleDocUploadModal()">+ Submit Document</button>
         </div>
-        <table class="tbl">
-          <tbody id="student-docs-tbody">
-            <tr><td>Official_Attendance_Slip.pdf</td><td style="text-align:right;font-size:.75rem;color:#4ade80;" class="mono">VERIFIED ✓</td><td><a href="javascript:void(0)" onclick="downloadAttendanceSlip()" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">↓ Download</a></td></tr>
-            <tr><td>College_Bonafide_Certificate.pdf</td><td style="text-align:right;font-size:.75rem;color:var(--muted)" class="mono">SIGNED ✓</td><td><a href="javascript:void(0)" onclick="alert('Downloading official PBCOE Bonafide Certificate...')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">↓ Download</a></td></tr>
-            <tr><td>Sessional_Marks_Card.pdf</td><td style="text-align:right;font-size:.75rem;color:var(--muted)" class="mono">OFFICIAL ✓</td><td><a href="javascript:void(0)" onclick="alert('Downloading Sessional Marks Card...')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">↓ Download</a></td></tr>
-          </tbody>
-        </table>
 
         <!-- Document Upload Box (Collapsible) -->
-        <div id="doc-upload-box" style="display:none;margin-top:14px;padding:16px;background:var(--glass-strong);border:1.5px dashed var(--blue);border-radius:12px;">
+        <div id="doc-upload-box" style="display:none;margin:12px 0 16px;padding:16px;background:var(--glass-strong);border:1.5px dashed var(--blue);border-radius:12px;">
           <h4 style="margin:0 0 10px;font-size:0.95rem;color:var(--fg);">Upload / Submit Candidate Document</h4>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <input type="text" id="doc-title-input" class="input" placeholder="Document Title (e.g. Sessional Assignment 1 / Medical Slip)">
@@ -207,73 +195,47 @@
               <option value="Other">Other Official Document</option>
             </select>
             <input type="file" id="doc-file-input" class="input" style="padding:6px;">
+            <div id="doc-submit-err" style="display:none;color:#fca5a5;font-size:0.8rem;background:rgba(239,68,68,0.12);padding:8px 10px;border-radius:8px;"></div>
             <div style="display:flex;gap:8px;">
-              <button class="btn btn-sm btn-primary" onclick="submitCandidateDocument()">Upload &amp; Attach ➔</button>
+              <button class="btn btn-sm btn-primary" onclick="submitCandidateDocument()">Upload &amp; Submit ➔</button>
               <button class="btn btn-sm btn-ghost" onclick="toggleDocUploadModal()">Cancel</button>
             </div>
           </div>
         </div>
+
+        <div style="overflow-x:auto;">
+          <table class="tbl" style="width:100%;">
+            <tbody id="student-docs-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <br>
-
-    <!-- PLAY-TOGETHER GAMES QUICK LAUNCH FOR STUDENTS -->
-    <div class="card reveal zoom" style="background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 12%,var(--glass-strong)),var(--glass-strong));border:1.5px solid color-mix(in srgb,var(--blue) 35%,var(--glass-border));margin-bottom:1.8rem;padding:22px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
-        <div style="display:flex;align-items:center;gap:16px;">
-          <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 8px 24px rgba(59,130,246,0.35);">
-            🎮
-          </div>
+    <!-- TAB 4: NOTICES & WHATSAPP MESSENGER -->
+    <div id="sp-tab-comms" style="display:none;">
+      <div class="card reveal" style="background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:16px;padding:20px;margin-bottom:1.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
           <div>
-            <h3 style="margin:0;font-size:1.2rem;color:var(--fg);">Play-Together Arcade: Dual-Player Logic Battle</h3>
-            <p style="margin:4px 0 0;font-size:0.86rem;color:var(--muted);">Challenge your peers in real-time truth table speed duels, 5th sem embedded puzzles, and co-op frequency locks!</p>
+            <h3 style="margin:0;font-size:1.1rem;color:var(--fg);">Official ETC Notice Board</h3>
+            <p style="margin:2px 0 0;font-size:0.75rem;color:var(--muted);">Live broadcasts from HOD &amp; Academic Coordinator</p>
           </div>
+          <button class="btn btn-sm btn-ghost" onclick="loadPortalNotices()">↻ Refresh</button>
         </div>
-        <div style="display:flex;gap:10px;">
-          <a href="games.html?tab=duel" class="btn btn-accent btn-sm">⚡ Launch 2-Player Duel</a>
-          <a href="games.html?tab=coop" class="btn btn-ghost btn-sm">🤝 Co-Op Sync</a>
+        <div id="sp-notices-feed" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-height:320px;overflow-y:auto;">
+          <div style="text-align:center;color:var(--muted);padding:20px;">Loading official announcements...</div>
         </div>
       </div>
-    </div>
 
-    <!-- REAL-TIME NOTICE BOARD & OFFICIAL ANNOUNCEMENTS -->
-    <div class="card reveal" style="background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:16px;padding:22px;margin-bottom:2rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:1.4rem;">📌</span>
+      <!-- WHATSAPP WEB MESSENGER -->
+      <div style="margin-bottom:2rem;" class="reveal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:10px;">
           <div>
-            <h3 style="margin:0;font-size:1.15rem;color:var(--fg);">Official ETC Department Notice Board</h3>
-            <p style="margin:2px 0 0;font-size:0.75rem;color:var(--muted);">Live cloud broadcasts from Dr. Pravin B. Pokle (HOD) &amp; Prof. Suhas D. Kakde</p>
+            <h3 style="margin:0;display:flex;align-items:center;gap:8px;color:var(--fg);">
+              <span style="color:#00a884;">💬</span> PBCOE Messenger
+            </h3>
+            <p style="margin:2px 0 0;font-size:0.8rem;color:var(--muted);">Direct chats with Faculty Mentors &amp; Classmates</p>
           </div>
         </div>
-        <button class="btn btn-sm btn-ghost" onclick="loadPortalNotices()">↻ Refresh Notices</button>
-      </div>
-      <div id="sp-notices-feed" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-height:360px;overflow-y:auto;padding-right:6px;">
-        <div style="text-align:center;color:var(--muted);padding:24px;">Loading official announcements...</div>
-      </div>
-    </div>
-
-    <!-- ================= FULL AUTHENTIC WHATSAPP WEB MESSENGER ================= -->
-    <div style="margin-bottom:2.5rem;" class="reveal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
-        <div>
-          <h2 style="margin:0;display:flex;align-items:center;gap:10px;font-size:1.35rem;color:#f8fafc;">
-            <span style="color:#00a884;">💬</span> PBCOE WhatsApp Web Messenger
-          </h2>
-          <p style="margin:2px 0 0;font-size:0.82rem;color:var(--muted);">
-            Direct 1-on-1 chats with Faculty Mentors, Classmates &amp; Official Department Broadcasts. Send text, schematics &amp; images.
-          </p>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-sm btn-ghost" onclick="window.PBCOE_WA.startCall('voice')" style="color:#00a884;border-color:rgba(0,168,132,0.3);">
-            📞 Voice Call
-          </button>
-          <button class="btn btn-sm btn-ghost" onclick="window.PBCOE_WA.startCall('video')" style="color:#38bdf8;border-color:rgba(56,189,248,0.3);">
-            📹 Video Call
-          </button>
-        </div>
-      </div>
 
       <!-- Main WhatsApp App Container -->
       <div class="wa-app">
@@ -376,6 +338,7 @@
         </div>
       </div>
     </div>
+    </div>
 
   </div>
 </section>
@@ -383,6 +346,16 @@
 <script>
 let currentStudent = null;
 let fullCohort = [];
+
+function switchSpTab(tab) {
+  ['overview', 'timetable', 'docs', 'comms'].forEach(t => {
+    const pane = document.getElementById(`sp-tab-${t}`);
+    const btn = document.getElementById(`btn-sp-${t}`);
+    if (pane) pane.style.display = (t === tab) ? 'block' : 'none';
+    if (btn) btn.className = "btn btn-sm " + (t === tab ? 'btn-primary' : 'btn-ghost');
+  });
+  if (tab === 'comms' && window.PBCOE_WA) window.PBCOE_WA.init();
+}
 
 async function initStudentView() {
   await window.PBCOE.init();
@@ -520,13 +493,16 @@ function applyStudentData(s) {
   document.getElementById("sp-att-ring").style.setProperty("--val", att);
 
   const badge = document.getElementById("sp-eligibility-badge");
-  if (att >= 75) {
+  const settings = window.PBCOE.getSettings ? window.PBCOE.getSettings() : { attendanceThreshold: 75 };
+  const threshold = settings.attendanceThreshold || 75;
+  if (att >= threshold) {
     badge.className = "pill ok";
     badge.innerText = `ELIGIBLE (${att}%)`;
   } else {
     badge.className = "pill bad";
     badge.innerText = `AT RISK (${att}%)`;
   }
+  renderStudentDocuments();
 }
 
 function openSelfEnrollment() {
@@ -617,49 +593,72 @@ Authenticated by: Dr. Pravin B. Pokle, Head of Department (ETC)`;
 // ================= CANDIDATE DOCUMENT UPLOAD & MANAGEMENT =================
 function toggleDocUploadModal() {
   const box = document.getElementById("doc-upload-box");
+  const err = document.getElementById("doc-submit-err");
+  if (err) err.style.display = "none";
   if (box) {
     box.style.display = (box.style.display === "none" || box.style.display === "") ? "block" : "none";
   }
 }
 
 function submitCandidateDocument() {
-  const title = (document.getElementById("doc-title-input").value || "").trim();
+  const titleEl = document.getElementById("doc-title-input");
+  const errEl = document.getElementById("doc-submit-err");
+  const showDocErr = (msg) => {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.innerText = msg;
+    } else {
+      alert(msg);
+    }
+  };
+  if (errEl) errEl.style.display = "none";
+
+  const user = window.PBCOE.getCurrentUser();
+  if (!user || !currentStudent) {
+    showDocErr("Authentication required: Please log in before submitting a document.");
+    return;
+  }
+
+  const title = (titleEl.value || "").trim();
   const type = document.getElementById("doc-type-select").value;
   const fileInput = document.getElementById("doc-file-input");
 
   if (!title || title.length < 3) {
-    alert("Validation Error: Please enter a valid document title (at least 3 characters).");
-    document.getElementById("doc-title-input").focus();
+    showDocErr("Validation Error: Enter a document title (at least 3 characters).");
+    titleEl.focus();
     return;
   }
 
   let fileName = "Document_Submission.pdf";
-  let fileSize = "1.2 MB";
+  let fileSize = "Standard";
   let fileData = null;
 
   if (fileInput && fileInput.files && fileInput.files[0]) {
     const file = fileInput.files[0];
     fileName = file.name;
-    fileSize = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+    fileSize = file.size < 1024 * 1024
+      ? Math.max(1, Math.round(file.size / 1024)) + " KB"
+      : (file.size / (1024 * 1024)).toFixed(2) + " MB";
 
-    // File extension validation
+    const dotIdx = fileName.lastIndexOf(".");
+    const fileExt = dotIdx >= 0 ? fileName.substring(dotIdx).toLowerCase() : "";
     const allowedExts = [".pdf", ".docx", ".doc", ".png", ".jpg", ".jpeg", ".txt"];
-    const fileExt = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
     if (!allowedExts.includes(fileExt)) {
-      alert(`Validation Error: "${fileExt}" is not an accepted file format.\nAllowed formats: ${allowedExts.join(", ")}`);
+      showDocErr(`Unsupported format "${fileExt || 'unknown'}". Allowed: ${allowedExts.join(", ")}`);
       return;
     }
 
-    // File size validation (15MB limit)
-    const maxSizeBytes = 15 * 1024 * 1024;
+    // Keep browser localStorage reliable (2.5 MB limit for inline file storage)
+    const maxSizeBytes = 2.5 * 1024 * 1024;
     if (file.size > maxSizeBytes) {
-      alert(`Validation Error: File size (${(file.size / (1024*1024)).toFixed(1)} MB) exceeds the maximum allowed limit of 15 MB.`);
+      showDocErr(`File too large (${fileSize}). Please attach a file under 2.5 MB.`);
       return;
     }
 
     const reader = new FileReader();
+    reader.onerror = () => showDocErr("Unable to read selected file. Try another file.");
     reader.onload = function(evt) {
-      fileData = evt.target.result;
+      fileData = file.type && file.type.startsWith("image/") ? evt.target.result : null;
       commitDoc();
     };
     reader.readAsDataURL(file);
@@ -678,45 +677,55 @@ function submitCandidateDocument() {
       fileData: fileData,
       date: new Date().toLocaleDateString(),
       status: "PENDING FACULTY REVIEW ⏳",
-      prn: currentStudent ? currentStudent.prn : "24121227",
-      studentName: currentStudent ? currentStudent.name : "Yuvraj Vilas Lokhande"
+      prn: currentStudent.prn,
+      studentName: currentStudent.name
     };
 
-    const savedDocs = JSON.parse(localStorage.getItem("pbcoe_student_docs") || "[]");
-    savedDocs.unshift(docRecord);
-    localStorage.setItem("pbcoe_student_docs", JSON.stringify(savedDocs));
+    const res = window.PBCOE.saveDocument(docRecord);
+    if (!res.success) {
+      showDocErr(res.message);
+      return;
+    }
 
     renderStudentDocuments();
-    document.getElementById("doc-title-input").value = "";
+    titleEl.value = "";
     if (fileInput) fileInput.value = "";
     toggleDocUploadModal();
-    alert(`Document "${title}" submitted successfully for faculty verification!`);
+    if (window.PBCOE.showToast) {
+      window.PBCOE.showToast(title, "Submitted for faculty verification", currentStudent.image, "Present");
+    }
   }
 }
 
 function renderStudentDocuments() {
   const tbody = document.getElementById("student-docs-tbody");
   if (!tbody) return;
+  const activeSlot = currentStudent ? (currentStudent.fingerprint_id || currentStudent.id) : "-";
 
   const defaultRows = `
     <tr>
-      <td>Official_Attendance_Slip.pdf <small style="color:var(--muted);display:block;font-size:0.75rem;">Verified Slot #16 Telemetry Report</small></td>
+      <td>Official_Attendance_Slip.pdf <small style="color:var(--muted);display:block;font-size:0.75rem;">Slot #${activeSlot} Telemetry Report</small></td>
       <td style="text-align:right;font-size:.75rem;color:#4ade80;" class="mono">VERIFIED ✓</td>
-      <td><button onclick="window.PBCOE_DOCS.openViewer('default_slip')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">View 📄</button></td>
+      <td style="text-align:right;"><button onclick="window.PBCOE_DOCS.openViewer('default_slip')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">View 📄</button></td>
     </tr>
     <tr>
       <td>College_Bonafide_Certificate.pdf <small style="color:var(--muted);display:block;font-size:0.75rem;">Institutional Bonafide · NEP 2020</small></td>
       <td style="text-align:right;font-size:.75rem;color:var(--muted)" class="mono">SIGNED ✓</td>
-      <td><button onclick="window.PBCOE_DOCS.openViewer('default_bonafide')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">View 📄</button></td>
+      <td style="text-align:right;"><button onclick="window.PBCOE_DOCS.openViewer('default_bonafide')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">View 📄</button></td>
     </tr>
   `;
 
-  const savedDocs = JSON.parse(localStorage.getItem("pbcoe_student_docs") || "[]");
-  const userRows = savedDocs.map((d, idx) => `
+  const savedDocs = currentStudent && window.PBCOE.getDocuments
+    ? window.PBCOE.getDocuments(currentStudent.prn)
+    : [];
+
+  const userRows = savedDocs.map(d => `
     <tr>
       <td>${d.title} <small style="color:var(--muted);display:block;font-size:0.75rem;">${d.fileName} (${d.type}) · ${d.date}</small></td>
       <td style="text-align:right;font-size:.75rem;color:${(d.status || '').includes('VERIFIED') ? '#4ade80' : '#f59e0b'};" class="mono">${d.status}</td>
-      <td><button onclick="window.PBCOE_DOCS.openViewer(${idx})" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">View 📄</button></td>
+      <td style="text-align:right;">
+        <button onclick="window.PBCOE_DOCS.openViewer('${d.id}')" class="btn btn-sm btn-ghost" style="padding:.25rem .7rem">View 📄</button>
+      </td>
     </tr>
   `).join("");
 

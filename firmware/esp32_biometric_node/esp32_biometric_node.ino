@@ -8,10 +8,9 @@
 #include <ArduinoJson.h>
 
 // ========================================================
-// 1. WiFi & Official Supabase Cloud Configuration
+// 1. WiFi (Open Network - No Password) & Supabase Config
 // ========================================================
-const char* ssid     = "OPPO A53";
-const char* password = "00000000";
+const char* ssid = "OPPO A53";
 
 // Supabase REST Endpoint & Publishable Key
 const char* supabaseBaseUrl = "https://vobyuijfocigsbahkvab.supabase.co";
@@ -602,10 +601,12 @@ void setup() {
   Serial.println("  Hardware: ESP32 + R307 + D5 Buzzer + Cloud Sync      ");
   Serial.println("=======================================================");
 
-  // Connect to WiFi
-  Serial.printf("[WiFi] Connecting to %s...\n", ssid);
+  // Connect to open WiFi network (non-encrypted, no password)
+  Serial.printf("[WiFi] Connecting to %s (open network)...\n", ssid);
   WiFi.mode(WIFI_STA);
-  WiFi.begin(ssid, password);
+  WiFi.disconnect(true);
+  delay(100);
+  WiFi.begin(ssid);
 
   int wifiAttempts = 0;
   while (WiFi.status() != WL_CONNECTED && wifiAttempts < 40) {
